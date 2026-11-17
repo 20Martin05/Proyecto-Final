@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0" xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+
+    <!-- Unidad JPA usada por la aplicación para conectarse a PostgreSQL. -->
+    <persistence-unit name="Proyecto Gestion de Contactos" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <!-- Entidad que Hibernate registra y mapea a la tabla productos. -->
+        <class>Examen.modelo.BonoDescuento</class>
+        <class>Examen.modelo.Categoria</class>
+        <class>Examen.modelo.Cliente</class>
+        <class>Examen.modelo.Compra</class>
+        <class>Examen.modelo.Cotizacion</class>
+        <class>Examen.modelo.Empleado</class>
+        <class>Examen.modelo.Factura</class>
+        <class>Examen.modelo.FacturaDetalle</class>
+        <class>Examen.modelo.Garantia</class>
+        <class>Examen.modelo.MetodoDeEnvio</class>
+        <class>Examen.modelo.MetodoDePago</class>
+        <class>Examen.modelo.Productos</class>
+        <class>Examen.modelo.Proveedor</class>
+        <class>Examen.modelo.Rol</class>
+        <class>Examen.modelo.Surcursal</class>
+        <class>Examen.modelo.Usuario</class>
+
+        <properties>
+            <!-- Datos de conexión a PostgreSQL -->
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/TU_BASE_DE_DATOS"/>
+            <property name="jakarta.persistence.jdbc.user" value="TU_USUARIO"/>
+            <!-- Reemplazar este marcador por la contraseña local de PostgreSQL. -->
+            <property name="jakarta.persistence.jdbc.password" value="TU_CONTRASEÑA"/>
+            <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
+
+            <!-- Propiedades de Hibernate -->
+            <!-- Actualiza la estructura de la tabla sin eliminar los datos existentes. -->
+            <property name="hibernate.hbm2ddl.auto" value="validate"/>
+            <!-- Muestra las consultas SQL en la salida de la aplicación. -->
+            <property name="hibernate.show_sql" value="false"/>
+            <!-- Da formato legible a las consultas SQL mostradas. -->
+            <property name="hibernate.format_sql" value="false"/>
+        </properties>
+    </persistence-unit>
+
+</persistence>
