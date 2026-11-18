@@ -1,4 +1,9 @@
-package Examen.modelo;
+package Examen.modelo.compras;
+
+import Examen.modelo.ventas.*;
+import Examen.modelo.inventario.*;
+import Examen.modelo.compras.*;
+import Examen.modelo.organizacion.*;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

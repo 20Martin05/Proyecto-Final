@@ -1,4 +1,9 @@
-package Examen.modelo;
+package Examen.modelo.ventas;
+
+import Examen.modelo.ventas.*;
+import Examen.modelo.inventario.*;
+import Examen.modelo.compras.*;
+import Examen.modelo.organizacion.*;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -10,28 +15,28 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "roles")
+@Table(name = "metodos_envio")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Rol {
+public class MetodoDeEnvio {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(nullable = false, unique = true, length = 30)
     private String nombre;
 
-    @Column(length = 255)
+    @Column(length = 50)
     private String descripcion;
 
     @Column(nullable = false)
     private boolean estado = true;
 
-    @OneToMany(mappedBy = "rol")
-    private Set<Usuario> usuarios = new HashSet<>();
+    @OneToMany(mappedBy = "metodoDeEnvio")
+    private Set<Factura> facturas = new HashSet<>();
 
     public int getId() {
         return id;
@@ -65,16 +70,16 @@ public class Rol {
         this.estado = estado;
     }
 
-    public Set<Usuario> getUsuarios() {
-        return usuarios;
+    public Set<Factura> getFacturas() {
+        return facturas;
     }
 
-    public void setUsuarios(Set<Usuario> usuarios) {
-        this.usuarios = usuarios;
+    public void setFacturas(Set<Factura> facturas) {
+        this.facturas = facturas;
     }
 
     @Override
     public String toString() {
-        return "Rol{id=" + id + ", nombre='" + nombre + "'}";
+        return "MetodoDeEnvio{id=" + id + ", nombre='" + nombre + "'}";
     }
 }

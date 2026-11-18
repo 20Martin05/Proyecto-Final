@@ -1,4 +1,9 @@
-package Examen.modelo;
+package Examen.modelo.ventas;
+
+import Examen.modelo.ventas.*;
+import Examen.modelo.inventario.*;
+import Examen.modelo.compras.*;
+import Examen.modelo.organizacion.*;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -10,12 +15,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "compras")
+@Table(name = "cotizaciones")
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Compra {
+public class Cotizacion {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,15 +36,14 @@ public class Compra {
     private BigDecimal total;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "proveedor_id", nullable = false)
-    private Proveedor proveedor;
+    @JoinColumn(name = "cliente_id", nullable = false)
+    private Cliente cliente;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sucursal_id")
-    private Surcursal sucursal;
+    @Column(nullable = false)
+    private int validez = 15;
 
     @Column(nullable = false, length = 30)
-    private String estado = "Recibida";
+    private String estado = "Vigente";
 
     public int getId() {
         return id;
@@ -73,20 +77,20 @@ public class Compra {
         this.total = total;
     }
 
-    public Proveedor getProveedor() {
-        return proveedor;
+    public Cliente getCliente() {
+        return cliente;
     }
 
-    public void setProveedor(Proveedor proveedor) {
-        this.proveedor = proveedor;
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
     }
 
-    public Surcursal getSucursal() {
-        return sucursal;
+    public int getValidez() {
+        return validez;
     }
 
-    public void setSucursal(Surcursal sucursal) {
-        this.sucursal = sucursal;
+    public void setValidez(int validez) {
+        this.validez = validez;
     }
 
     public String getEstado() {
@@ -99,6 +103,6 @@ public class Compra {
 
     @Override
     public String toString() {
-        return "Compra{id=" + id + ", numero='" + numero + "', total=" + total + "}";
+        return "Cotizacion{id=" + id + ", numero='" + numero + "', total=" + total + "}";
     }
 }
