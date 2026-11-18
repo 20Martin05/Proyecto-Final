@@ -7,7 +7,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "productos")
@@ -36,6 +38,9 @@ public class Productos {
 
     @OneToMany(mappedBy = "producto")
     private List<FacturaDetalle> detalles = new ArrayList<>();
+
+    @OneToMany(mappedBy = "producto")
+    private Set<Garantia> garantias = new HashSet<>();
 
     public int getId() {
         return id;
@@ -83,6 +88,14 @@ public class Productos {
 
     public void setDetalles(List<FacturaDetalle> detalles) {
         this.detalles = detalles;
+    }
+
+    public Set<Garantia> getGarantias() {
+        return garantias;
+    }
+
+    public void setGarantias(Set<Garantia> garantias) {
+        this.garantias = garantias;
     }
 
     @Override

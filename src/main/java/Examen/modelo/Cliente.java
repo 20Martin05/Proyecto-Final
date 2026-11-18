@@ -39,6 +39,9 @@ public class Cliente {
     @OneToMany(mappedBy = "cliente")
     private Set<Factura> facturas = new HashSet<>();
 
+    @OneToMany(mappedBy = "cliente")
+    private Set<Cotizacion> cotizaciones = new HashSet<>();
+
     public int getId() {
         return id;
     }
@@ -93,6 +96,14 @@ public class Cliente {
 
     public void setFacturas(Set<Factura> facturas) {
         this.facturas = facturas;
+    }
+
+    public Set<Cotizacion> getCotizaciones() {
+        return cotizaciones;
+    }
+
+    public void setCotizaciones(Set<Cotizacion> cotizaciones) {
+        this.cotizaciones = cotizaciones;
     }
 
     @Override

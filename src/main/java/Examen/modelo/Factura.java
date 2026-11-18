@@ -31,6 +31,14 @@ public class Factura {
     @JoinColumn(name = "metodo_pago_id", nullable = false)
     private MetodoDePago metodoDePago;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "metodo_envio_id")
+    private MetodoDeEnvio metodoDeEnvio;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bono_id")
+    private BonoDescuento bonoDescuento;
+
     @Column(nullable = false, unique = true, length = 30)
     private String numero;
 
@@ -71,6 +79,22 @@ public class Factura {
 
     public void setMetodoDePago(MetodoDePago metodoDePago) {
         this.metodoDePago = metodoDePago;
+    }
+
+    public MetodoDeEnvio getMetodoDeEnvio() {
+        return metodoDeEnvio;
+    }
+
+    public void setMetodoDeEnvio(MetodoDeEnvio metodoDeEnvio) {
+        this.metodoDeEnvio = metodoDeEnvio;
+    }
+
+    public BonoDescuento getBonoDescuento() {
+        return bonoDescuento;
+    }
+
+    public void setBonoDescuento(BonoDescuento bonoDescuento) {
+        this.bonoDescuento = bonoDescuento;
     }
 
     public String getNumero() {
