@@ -1,6 +1,11 @@
-package Examen.controlador;
+package Examen.controlador.inventario;
 
-import Examen.modelo.Categoria;
+import Examen.modelo.ventas.*;
+import Examen.modelo.inventario.*;
+import Examen.modelo.compras.*;
+import Examen.modelo.organizacion.*;
+
+
 import Examen.vista.VentanaEmpresa;
 import Examen.util.ConexionJPA;
 import jakarta.persistence.EntityManager;

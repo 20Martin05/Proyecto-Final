@@ -1,6 +1,11 @@
-package Examen.controlador;
+package Examen.controlador.organizacion;
 
-import Examen.modelo.Rol;
+import Examen.modelo.ventas.*;
+import Examen.modelo.inventario.*;
+import Examen.modelo.compras.*;
+import Examen.modelo.organizacion.*;
+
+
 import Examen.vista.VentanaEmpresa;
 
 import javax.swing.table.DefaultTableModel;

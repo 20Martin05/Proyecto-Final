@@ -1,7 +1,12 @@
-package Examen.controlador;
+package Examen.controlador.ventas;
 
-import Examen.modelo.Factura;
-import Examen.modelo.MetodoDeEnvio;
+import Examen.modelo.ventas.*;
+import Examen.modelo.inventario.*;
+import Examen.modelo.compras.*;
+import Examen.modelo.organizacion.*;
+
+
+
 import Examen.vista.VentanaEmpresa;
 
 import javax.swing.table.DefaultTableModel;

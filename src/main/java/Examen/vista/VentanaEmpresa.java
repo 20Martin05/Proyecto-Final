@@ -1,6 +1,14 @@
 package Examen.vista;
 
-import Examen.controlador.*;
+import Examen.controlador.ventas.*;
+import Examen.controlador.inventario.*;
+import Examen.controlador.compras.*;
+import Examen.controlador.organizacion.*;
+import Examen.modelo.ventas.*;
+import Examen.modelo.inventario.*;
+import Examen.modelo.compras.*;
+import Examen.modelo.organizacion.*;
+
 import Examen.vista.base.VentanaEmpresaUI;
 
 import javax.swing.*;
