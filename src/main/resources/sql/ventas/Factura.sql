@@ -9,8 +9,12 @@ CREATE TABLE facturas
     total          NUMERIC(10, 2)     NOT NULL,
     cliente_id     INT                NOT NULL,
     metodo_pago_id INT                NOT NULL,
+    metodo_envio_id INT,
+    bono_id        INT,
     CONSTRAINT fk_factura_cliente FOREIGN KEY (cliente_id) REFERENCES clientes (id),
-    CONSTRAINT fk_factura_metodo_pago FOREIGN KEY (metodo_pago_id) REFERENCES metodo_de_pago (id)
+    CONSTRAINT fk_factura_metodo_pago FOREIGN KEY (metodo_pago_id) REFERENCES metodo_de_pago (id),
+    CONSTRAINT fk_factura_metodo_envio FOREIGN KEY (metodo_envio_id) REFERENCES metodos_envio (id),
+    CONSTRAINT fk_factura_bono FOREIGN KEY (bono_id) REFERENCES bonos_descuento (id)
 );
 
 SELECT setval(

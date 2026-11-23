@@ -11,6 +11,9 @@ CREATE TABLE categorias
     estado      BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
+INSERT INTO categorias (nombre, descripcion, estado)
+VALUES ('Abarrotes', 'Productos de consumo diario', TRUE), ('Bebidas', 'Bebidas frías y calientes', TRUE), ('Limpieza', 'Artículos para limpieza del hogar', TRUE), ('Tecnología', 'Accesorios y equipos tecnológicos', TRUE), ('Cuidado Personal', 'Productos de higiene y cuidado personal', TRUE);
+
 SELECT setval(
                pg_get_serial_sequence('categorias', 'id'),
                (SELECT MAX(id) FROM categorias),

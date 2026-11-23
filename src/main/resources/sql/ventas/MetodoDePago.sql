@@ -17,6 +17,9 @@ CREATE TABLE metodo_de_pago
     estado      BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+INSERT INTO metodo_de_pago (pago, descripcion, estado)
+VALUES ('Efectivo', 'Pago en caja', TRUE), ('Tarjeta de crédito', 'Pago con tarjeta de crédito', TRUE), ('Tarjeta de débito', 'Pago con tarjeta de débito', TRUE), ('Transferencia', 'Transferencia bancaria', TRUE), ('Billetera digital', 'Pago electrónico', TRUE);
+
 SELECT setval(
                pg_get_serial_sequence('metodo_de_pago', 'id'),
                (SELECT MAX(id) FROM metodo_de_pago),
