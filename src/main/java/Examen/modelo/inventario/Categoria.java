@@ -1,30 +1,22 @@
 package Examen.modelo.inventario;
 
-import Examen.modelo.ventas.*;
-import Examen.modelo.inventario.*;
-import Examen.modelo.compras.*;
-import Examen.modelo.organizacion.*;
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.HashSet;
-import java.util.Set;
-
 @Entity
 @Table(name = "categorias")
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class Categoria {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
 
     @Column(nullable = false, length = 100)
     private String nombre;
@@ -33,53 +25,10 @@ public class Categoria {
     private String descripcion;
 
     @Column(nullable = false)
-    private boolean estado = true;
-
-    @OneToMany(mappedBy = "categoriaRelacion")
-    private Set<Productos> productos = new HashSet<>();
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    public boolean isEstado() {
-        return estado;
-    }
-
-    public void setEstado(boolean estado) {
-        this.estado = estado;
-    }
-
-    public Set<Productos> getProductos() {
-        return productos;
-    }
-
-    public void setProductos(Set<Productos> productos) {
-        this.productos = productos;
-    }
+    private Boolean estado = true;
 
     @Override
     public String toString() {
-        return "Categoria{id=" + id + ", nombre='" + nombre + "'}";
+        return nombre;
     }
 }

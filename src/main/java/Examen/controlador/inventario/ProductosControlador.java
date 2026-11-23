@@ -1,12 +1,7 @@
 package Examen.controlador.inventario;
 
-import Examen.modelo.ventas.*;
-import Examen.modelo.inventario.*;
-import Examen.modelo.compras.*;
-import Examen.modelo.organizacion.*;
-
-
-
+import Examen.modelo.inventario.Categoria;
+import Examen.modelo.inventario.Productos;
 import Examen.util.ConexionJPA;
 import Examen.vista.VentanaEmpresa;
 import jakarta.persistence.EntityManager;
@@ -16,6 +11,9 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
+/**
+ * Gestiona productos, precios y existencias.
+ */
 public class ProductosControlador {
     private final VentanaEmpresa vista;
 
@@ -40,7 +38,7 @@ public class ProductosControlador {
 
     private void llenar(DefaultTableModel modelo, List<Productos> lista) {
         for (Productos p : lista) {
-            Integer catId = p.getCategoriaRelacion() == null ? null : p.getCategoriaRelacion().getId();
+            Integer catId = p.getCategoria() == null ? null : p.getCategoria().getId();
             modelo.addRow(new Object[]{p.getId(), catId, p.getNombre(), p.getPrecio(), p.getCantidad()});
         }
     }
@@ -96,7 +94,7 @@ public class ProductosControlador {
             nuevo.setNombre(capitalizar(nombre));
             nuevo.setPrecio(Double.parseDouble(precio));
             nuevo.setCantidad(Integer.parseInt(cantidad));
-            nuevo.setCategoriaRelacion(categoriaSeleccionada(em));
+            nuevo.setCategoria(categoriaSeleccionada(em));
 
             tx.begin();
             em.persist(nuevo);
@@ -133,7 +131,7 @@ public class ProductosControlador {
             producto.setNombre(capitalizar(nombre));
             producto.setPrecio(Double.parseDouble(precio));
             producto.setCantidad(Integer.parseInt(cantidad));
-            producto.setCategoriaRelacion(categoriaSeleccionada(em));
+            producto.setCategoria(categoriaSeleccionada(em));
             tx.commit();
 
             JOptionPane.showMessageDialog(vista, "Actualizado con éxito");
@@ -225,12 +223,11 @@ public class ProductosControlador {
                     "SELECT MAX(p.precio), MIN(p.precio) FROM Productos p",
                     Object[].class
             ).getSingleResult();
-            StringBuilder resultado = new StringBuilder();
-            resultado.append("Máximo de precio: ")
-                    .append(precio[0])
-                    .append("\nMínimo de precio: ")
-                    .append(precio[1]);
-            mostrarResultado(resultado.toString(), "Máximo de precio:", "Mínimo de precio:");
+            String resultado = "Máximo de precio: " +
+                    precio[0] +
+                    "\nMínimo de precio: " +
+                    precio[1];
+            mostrarResultado(resultado, "Máximo de precio:", "Mínimo de precio:");
         }
     }
 
@@ -240,12 +237,11 @@ public class ProductosControlador {
                     "SELECT MAX(p.cantidad), MIN(p.cantidad) FROM Productos p",
                     Object[].class
             ).getSingleResult();
-            StringBuilder resultado = new StringBuilder();
-            resultado.append("Máxima cantidad: ")
-                    .append(cantidad[0])
-                    .append("\nMínima cantidad: ")
-                    .append(cantidad[1]);
-            mostrarResultado(resultado.toString(), "Máxima cantidad:", "Mínima cantidad:");
+            String resultado = "Máxima cantidad: " +
+                    cantidad[0] +
+                    "\nMínima cantidad: " +
+                    cantidad[1];
+            mostrarResultado(resultado, "Máxima cantidad:", "Mínima cantidad:");
         }
     }
 

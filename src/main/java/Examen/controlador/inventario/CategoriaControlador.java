@@ -1,13 +1,8 @@
 package Examen.controlador.inventario;
 
-import Examen.modelo.ventas.*;
-import Examen.modelo.inventario.*;
-import Examen.modelo.compras.*;
-import Examen.modelo.organizacion.*;
-
-
-import Examen.vista.VentanaEmpresa;
+import Examen.modelo.inventario.Categoria;
 import Examen.util.ConexionJPA;
+import Examen.vista.VentanaEmpresa;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 
@@ -15,6 +10,9 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
+/**
+ * Gestiona categorías y productos relacionados.
+ */
 public class CategoriaControlador {
     private final VentanaEmpresa vista;
 
@@ -34,7 +32,7 @@ public class CategoriaControlador {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Categoria> lista = em.createQuery("SELECT c FROM Categoria c ORDER BY c.id", Categoria.class).getResultList();
             for (Categoria c : lista) {
-                modelo.addRow(new Object[]{c.getId(), c.getNombre(), c.getDescripcion(), c.isEstado()});
+                modelo.addRow(new Object[]{c.getId(), c.getNombre(), c.getDescripcion(), c.getEstado()});
             }
         }
     }
@@ -105,7 +103,7 @@ public class CategoriaControlador {
 
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             long productos = em.createQuery(
-                            "SELECT COUNT(p) FROM Productos p WHERE p.categoriaRelacion.id = :id", Long.class)
+                            "SELECT COUNT(p) FROM Productos p WHERE p.categoria.id = :id", Long.class)
                     .setParameter("id", id)
                     .getSingleResult();
             if (productos > 0) {
@@ -157,7 +155,7 @@ public class CategoriaControlador {
                         .append(" - Descripción: ")
                         .append(c.getDescripcion())
                         .append(" - Estado: ")
-                        .append(c.isEstado())
+                        .append(c.getEstado())
                         .append("\n");
             }
             mostrarResultado(resultado.toString(), "ID", "Nombre", "Descripción", "Estado");
@@ -189,8 +187,8 @@ public class CategoriaControlador {
         vista.tbl_JPQLCategoria.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Object[]> categorias = em.createQuery(
-                    "SELECT DISTINCT c.id, p.nombre, c.nombre, p.nombre FROM Categoria c " +
-                            "JOIN c.productos p ORDER BY c.id ASC",
+                    "SELECT DISTINCT p.categoria.id, p.nombre, p.categoria.nombre, p.nombre FROM Productos p " +
+                            "WHERE p.categoria IS NOT NULL ORDER BY p.categoria.id ASC",
                     Object[].class
             ).getResultList();
             StringBuilder resultado = new StringBuilder();
