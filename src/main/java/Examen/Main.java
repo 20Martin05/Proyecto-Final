@@ -1,9 +1,9 @@
 package Examen;
 
-import Examen.vista.VentanaEmpresa;
 import Examen.util.ConexionJPA;
+import Examen.vista.VentanaEmpresa;
 
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 
 // Punto de entrada de la aplicación de gestión de productos.
 public class Main {

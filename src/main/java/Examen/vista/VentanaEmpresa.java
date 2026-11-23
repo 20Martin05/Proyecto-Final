@@ -1,14 +1,15 @@
 package Examen.vista;
 
+import Examen.controlador.compras.CompraControlador;
+import Examen.controlador.compras.ProveedorControlador;
+import Examen.controlador.inventario.CategoriaControlador;
+import Examen.controlador.inventario.GarantiaControlador;
+import Examen.controlador.inventario.ProductosControlador;
+import Examen.controlador.organizacion.EmpleadoControlador;
+import Examen.controlador.organizacion.RolControlador;
+import Examen.controlador.organizacion.SucursalControlador;
+import Examen.controlador.organizacion.UsuarioControlador;
 import Examen.controlador.ventas.*;
-import Examen.controlador.inventario.*;
-import Examen.controlador.compras.*;
-import Examen.controlador.organizacion.*;
-import Examen.modelo.ventas.*;
-import Examen.modelo.inventario.*;
-import Examen.modelo.compras.*;
-import Examen.modelo.organizacion.*;
-
 import Examen.vista.base.VentanaEmpresaUI;
 
 import javax.swing.*;
@@ -32,6 +33,17 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
     private final FacturaControlador Fcontrolador;
     private final ClientesControlador CLcontrolador;
     private final MetodoDePagoControlador MPcontrolador;
+    private final CompraControlador COcontrolador;
+    private final ProveedorControlador PVcontrolador;
+    private final GarantiaControlador Gcontrolador;
+    private final EmpleadoControlador Econtrolador;
+    private final RolControlador RLcontrolador;
+    private final SucursalControlador Scontrolador;
+    private final UsuarioControlador Ucontrolador;
+    private final BonoDescuentoControlador BDcontrolador;
+    private final CotizacionControlador CTcontrolador;
+    private final MetodoDeEnvioControlador MEcontrolador;
+
 
     public VentanaEmpresa() {
         this.Pcontrolador = new ProductosControlador(this);
@@ -39,6 +51,16 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
         this.Fcontrolador = new FacturaControlador(this);
         this.CLcontrolador = new ClientesControlador(this);
         this.MPcontrolador = new MetodoDePagoControlador(this);
+        this.COcontrolador = new CompraControlador(this);
+        this.PVcontrolador = new ProveedorControlador(this);
+        this.Gcontrolador = new GarantiaControlador(this);
+        this.Econtrolador = new EmpleadoControlador(this);
+        this.RLcontrolador = new RolControlador(this);
+        this.Scontrolador = new SucursalControlador(this);
+        this.Ucontrolador = new UsuarioControlador(this);
+        this.BDcontrolador = new BonoDescuentoControlador(this);
+        this.CTcontrolador = new CotizacionControlador(this);
+        this.MEcontrolador = new MetodoDeEnvioControlador(this);
 
         setTitle("Gestión de Productos - Corporación Favorita");
         setContentPane(PanelPrincipal);
@@ -49,6 +71,9 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
         iniciar();
     }
 
+    /**
+     * Inicializa controladores, combos y eventos al abrir la ventana principal.
+     */
     public void iniciar() {
         cargarCombos();
         configurarEventos();
@@ -69,6 +94,36 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
         MPcontrolador.cargarCombosMetodoDePago();
         MPcontrolador.MPlistar();
         configurarSorter(tbl_MPMetodoDePago);
+
+        PVcontrolador.PVlistar();
+        configurarSorter(tbl_PVTabla);
+
+        COcontrolador.COlistar();
+        configurarSorter(tbl_COTabla);
+
+        Gcontrolador.GAlistar();
+        configurarSorter(tbl_GATabla);
+
+        Econtrolador.EMlistar();
+        configurarSorter(tbl_EMTabla);
+
+        RLcontrolador.RLlistar();
+        configurarSorter(tbl_RLTabla);
+
+        Scontrolador.SClistar();
+        configurarSorter(tbl_SCTabla);
+
+        Ucontrolador.USlistar();
+        configurarSorter(tbl_USTabla);
+
+        BDcontrolador.BDlistar();
+        configurarSorter(tbl_BDTabla);
+
+        CTcontrolador.CTlistar();
+        configurarSorter(tbl_CTTabla);
+
+        MEcontrolador.MElistar();
+        configurarSorter(tbl_METabla);
 
         configurarCalculoAutomaticoFactura();
     }
@@ -406,6 +461,126 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
         btn_MPTransferencia.addActionListener(e -> {
             MPcontrolador.MetodosPagoPorTipo("TRANSFERENCIA");
         });
+
+        // PROVEEDOR
+        btn_PVGuardar.addActionListener(e -> {
+            PVcontrolador.PVguardar();
+        });
+        btn_PVActualizar.addActionListener(e -> {
+            PVcontrolador.PVactualizar();
+        });
+        btn_PVEliminar.addActionListener(e -> {
+            PVcontrolador.PVeliminar();
+        });
+        btn_PVLimpiar.addActionListener(e -> {
+            PVcontrolador.Plimpiar();
+        });
+
+        // COMPRA
+        btn_COGuardar.addActionListener(e -> COcontrolador.COguardar());
+        btn_COActualizar.addActionListener(e -> COcontrolador.COactualizar());
+        btn_COEliminar.addActionListener(e -> COcontrolador.COeliminar());
+        btn_COLimpiar.addActionListener(e -> COcontrolador.COlimpiar());
+
+        // GARANTIA
+        btn_GAGuardar.addActionListener(e -> Gcontrolador.GAguardar());
+        btn_GAActualizar.addActionListener(e -> Gcontrolador.GAactualizar());
+        btn_GAEliminar.addActionListener(e -> Gcontrolador.GAeliminar());
+        btn_GALimpiar.addActionListener(e -> Gcontrolador.GAlimpiar());
+
+        // EMPLEADO
+        btn_EMGuardar.addActionListener(e -> Econtrolador.EMguardar());
+        btn_EMActualizar.addActionListener(e -> Econtrolador.EMactualizar());
+        btn_EMEliminar.addActionListener(e -> Econtrolador.EMeliminar());
+        btn_EMLimpiar.addActionListener(e -> Econtrolador.EMlimpiar());
+
+        // ROL
+        btn_RLGuardar.addActionListener(e -> RLcontrolador.RLguardar());
+        btn_RLActualizar.addActionListener(e -> RLcontrolador.RLactualizar());
+        btn_RLEliminar.addActionListener(e -> RLcontrolador.RLEliminar());
+        btn_RLLimpiar.addActionListener(e -> RLcontrolador.RLlimpiar());
+
+        // SUCURSAL
+        btn_SCGuardar.addActionListener(e -> Scontrolador.SCguardar());
+        btn_SCActualizar.addActionListener(e -> Scontrolador.SCactualizar());
+        btn_SCEliminar.addActionListener(e -> Scontrolador.SCeliminar());
+        btn_SCLimpiar.addActionListener(e -> Scontrolador.SClimpiar());
+
+        // USUARIO
+        btn_USGuardar.addActionListener(e -> Ucontrolador.USguardar());
+        btn_USActualizar.addActionListener(e -> Ucontrolador.USactualizar());
+        btn_USEliminar.addActionListener(e -> Ucontrolador.USeliminar());
+        btn_USLimpiar.addActionListener(e -> Ucontrolador.USlimpiar());
+
+        // BONO DESCUENTO
+        btn_BDGuardar.addActionListener(e -> BDcontrolador.BDguardar());
+        btn_BDActualizar.addActionListener(e -> BDcontrolador.BDactualizar());
+        btn_BDEliminar.addActionListener(e -> BDcontrolador.BDeliminar());
+        btn_BDLimpiar.addActionListener(e -> BDcontrolador.BDlimpiar());
+
+        // COTIZACION
+        btn_CTGuardar.addActionListener(e -> CTcontrolador.CTguardar());
+        btn_CTActualizar.addActionListener(e -> CTcontrolador.CTactualizar());
+        btn_CTEliminar.addActionListener(e -> CTcontrolador.CTeliminar());
+        btn_CTLimpiar.addActionListener(e -> CTcontrolador.CTlimpiar());
+
+        // METODO DE ENVIO
+        btn_MEGuardar.addActionListener(e -> MEcontrolador.MEguardar());
+        btn_MEActualizar.addActionListener(e -> MEcontrolador.MEactualizar());
+        btn_MEEliminar.addActionListener(e -> MEcontrolador.MEeliminar());
+        btn_MELimpiar.addActionListener(e -> MEcontrolador.MElimpiar());
+
+        // CONSULTAS JPQL NUEVAS
+        btn_PVTodos.addActionListener(e -> PVcontrolador.PVTodos());
+        btn_PVActivos.addActionListener(e -> PVcontrolador.PVActivos());
+        btn_PVConCompras.addActionListener(e -> PVcontrolador.PVConCompras());
+        btn_PVPorCiudad.addActionListener(e -> PVcontrolador.PVPorCiudad());
+
+        btn_COTodas.addActionListener(e -> COcontrolador.COTodas());
+        btn_CORecibidas.addActionListener(e -> COcontrolador.CORecibidas());
+        btn_COMayorTotal.addActionListener(e -> COcontrolador.COMayorTotal());
+        btn_COPorProveedor.addActionListener(e -> COcontrolador.COPorProveedor());
+
+        btn_GATodas.addActionListener(e -> Gcontrolador.GATodas());
+        btn_GAActivas.addActionListener(e -> Gcontrolador.GAActivas());
+        btn_GAFabrica.addActionListener(e -> Gcontrolador.GAFabrica());
+        btn_GAMayorCobertura.addActionListener(e -> Gcontrolador.GAMayorCobertura());
+
+        btn_EMTodos.addActionListener(e -> Econtrolador.EMTodos());
+        btn_EMActivos.addActionListener(e -> Econtrolador.EMActivos());
+        btn_EMPorCargo.addActionListener(e -> Econtrolador.EMPorCargo());
+        btn_EMMayorSalario.addActionListener(e -> Econtrolador.EMMayorSalario());
+
+        btn_RLTodos.addActionListener(e -> RLcontrolador.RLTodos());
+        btn_RLActivos.addActionListener(e -> RLcontrolador.RLActivos());
+        btn_RLConUsuarios.addActionListener(e -> RLcontrolador.RLConUsuarios());
+        btn_RLAdministrativos.addActionListener(e -> RLcontrolador.RLAdministrativos());
+
+        btn_SCTodas.addActionListener(e -> Scontrolador.SCTodas());
+        btn_SCActivas.addActionListener(e -> Scontrolador.SCActivas());
+        btn_SCPorCiudad.addActionListener(e -> Scontrolador.SCPorCiudad());
+        btn_SCConEmpleados.addActionListener(e -> Scontrolador.SCConEmpleados());
+
+        btn_USTodos.addActionListener(e -> Ucontrolador.USTodos());
+        btn_USActivos.addActionListener(e -> Ucontrolador.USActivos());
+        btn_USPorRol.addActionListener(e -> Ucontrolador.USPorRol());
+        btn_USConEmpleado.addActionListener(e -> Ucontrolador.USConEmpleado());
+
+        btn_BDTodos.addActionListener(e -> BDcontrolador.BDTodos());
+        btn_BDActivos.addActionListener(e -> BDcontrolador.BDActivos());
+        btn_BDMayorPorcentaje.addActionListener(e -> BDcontrolador.BDMayorPorcentaje());
+        btn_BDVigentes.addActionListener(e -> BDcontrolador.BDVigentes());
+
+        btn_CTTodas.addActionListener(e -> CTcontrolador.CTTodas());
+        btn_CTVigentes.addActionListener(e -> CTcontrolador.CTVigentes());
+        btn_CTMayorTotal.addActionListener(e -> CTcontrolador.CTMayorTotal());
+        btn_CTPorCliente.addActionListener(e -> CTcontrolador.CTPorCliente());
+
+        btn_METodos.addActionListener(e -> MEcontrolador.METodos());
+        btn_MEActivos.addActionListener(e -> MEcontrolador.MEActivos());
+        btn_MEGratuitos.addActionListener(e -> MEcontrolador.MEGratuitos());
+        btn_MEMenorCosto.addActionListener(e -> MEcontrolador.MEMenorCosto());
+
 
         // BUSCADORES
         agregarBuscador(txt_PBuscador, t -> {
