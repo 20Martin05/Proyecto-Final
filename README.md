@@ -59,7 +59,7 @@ src/main/
  │   │   ├── organizacion/
  │   │   │   ├── EmpleadoControlador.java
  │   │   │   ├── RolControlador.java
- │   │   │   ├── SurcursalControlador.java
+ │   │   │   ├── SucursalControlador.java
  │   │   │   └── UsuarioControlador.java
  │   │   └── ventas/
  │   │       ├── BonoDescuentoControlador.java
@@ -143,7 +143,7 @@ src/main/
 | Tabla | Entidad | Descripción |
 |---|---|---|
 | `roles` | `Rol` | Perfiles de usuario (Administrador, Cajero, Bodeguero, etc.) |
-| `sucursales` | `Surcursal` | Tiendas de Corporación Favorita (Mall del Sol, CCI, etc.) |
+| `sucursales` | `Sucursal` | Tiendas de Corporación Favorita (Mall del Sol, CCI, etc.) |
 | `empleados` | `Empleado` | Nómina de personal asignada a sucursales con cargos y salarios |
 | `usuarios` | `Usuario` | Cuentas de acceso al sistema con rol y credenciales |
 
