@@ -1,14 +1,9 @@
 package Examen.controlador.ventas;
 
-import Examen.modelo.ventas.*;
-import Examen.modelo.inventario.*;
-import Examen.modelo.compras.*;
-import Examen.modelo.organizacion.*;
-
-
-
-import Examen.vista.VentanaEmpresa;
+import Examen.modelo.ventas.Cliente;
+import Examen.modelo.ventas.Factura;
 import Examen.util.ConexionJPA;
+import Examen.vista.VentanaEmpresa;
 import jakarta.persistence.EntityManager;
 
 import javax.swing.*;

@@ -1,10 +1,5 @@
 package Examen.modelo.ventas;
 
-import Examen.modelo.ventas.*;
-import Examen.modelo.inventario.*;
-import Examen.modelo.compras.*;
-import Examen.modelo.organizacion.*;
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,29 +15,13 @@ import java.util.List;
 @Table(name = "facturas")
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class Factura {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "cliente_id", nullable = false)
-    private Cliente cliente;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "metodo_pago_id", nullable = false)
-    private MetodoDePago metodoDePago;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "metodo_envio_id")
-    private MetodoDeEnvio metodoDeEnvio;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bono_id")
-    private BonoDescuento bonoDescuento;
+    private Integer id;
 
     @Column(nullable = false, unique = true, length = 30)
     private String numero;
@@ -59,99 +38,37 @@ public class Factura {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal total;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "cliente_id", nullable = false, foreignKey = @ForeignKey(name = "fk_factura_cliente"))
+    private Cliente cliente;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "metodo_pago_id", nullable = false, foreignKey = @ForeignKey(name = "fk_factura_metodo_pago"))
+    private MetodoDePago metodoPago;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "metodo_envio_id", foreignKey = @ForeignKey(name = "fk_factura_metodo_envio"))
+    private MetodoDeEnvio metodoEnvio;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bono_id", foreignKey = @ForeignKey(name = "fk_factura_bono"))
+    private BonoDescuento bono;
+
     @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FacturaDetalle> detalles = new ArrayList<>();
 
-    public int getId() {
-        return id;
+    public void agregarDetalle(FacturaDetalle detalle) {
+        detalles.add(detalle);
+        detalle.setFactura(this);
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public Cliente getCliente() {
-        return cliente;
-    }
-
-    public void setCliente(Cliente cliente) {
-        this.cliente = cliente;
-    }
-
-    public MetodoDePago getMetodoDePago() {
-        return metodoDePago;
-    }
-
-    public void setMetodoDePago(MetodoDePago metodoDePago) {
-        this.metodoDePago = metodoDePago;
-    }
-
-    public MetodoDeEnvio getMetodoDeEnvio() {
-        return metodoDeEnvio;
-    }
-
-    public void setMetodoDeEnvio(MetodoDeEnvio metodoDeEnvio) {
-        this.metodoDeEnvio = metodoDeEnvio;
-    }
-
-    public BonoDescuento getBonoDescuento() {
-        return bonoDescuento;
-    }
-
-    public void setBonoDescuento(BonoDescuento bonoDescuento) {
-        this.bonoDescuento = bonoDescuento;
-    }
-
-    public String getNumero() {
-        return numero;
-    }
-
-    public void setNumero(String numero) {
-        this.numero = numero;
-    }
-
-    public LocalDate getFecha() {
-        return fecha;
-    }
-
-    public void setFecha(LocalDate fecha) {
-        this.fecha = fecha;
-    }
-
-    public BigDecimal getSubtotal() {
-        return subtotal;
-    }
-
-    public void setSubtotal(BigDecimal subtotal) {
-        this.subtotal = subtotal;
-    }
-
-    public BigDecimal getImpuesto() {
-        return impuesto;
-    }
-
-    public void setImpuesto(BigDecimal impuesto) {
-        this.impuesto = impuesto;
-    }
-
-    public BigDecimal getTotal() {
-        return total;
-    }
-
-    public void setTotal(BigDecimal total) {
-        this.total = total;
-    }
-
-    public List<FacturaDetalle> getDetalles() {
-        return detalles;
-    }
-
-    public void setDetalles(List<FacturaDetalle> detalles) {
-        this.detalles = detalles;
+    public void removerDetalle(FacturaDetalle detalle) {
+        detalles.remove(detalle);
+        detalle.setFactura(null);
     }
 
     @Override
     public String toString() {
-        return "Factura{id=" + id + ", numero='" + numero + "'}";
+        return numero + " ($" + total + ")";
     }
 }

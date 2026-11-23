@@ -1,13 +1,8 @@
 package Examen.controlador.ventas;
 
-import Examen.modelo.ventas.*;
-import Examen.modelo.inventario.*;
-import Examen.modelo.compras.*;
-import Examen.modelo.organizacion.*;
-
-
-
-
+import Examen.modelo.ventas.Cliente;
+import Examen.modelo.ventas.Factura;
+import Examen.modelo.ventas.MetodoDePago;
 import Examen.util.ConexionJPA;
 import Examen.vista.VentanaEmpresa;
 import jakarta.persistence.EntityManager;
@@ -35,13 +30,7 @@ public class MetodoDePagoControlador {
 
     private void llenar(DefaultTableModel modelo, List<MetodoDePago> metodos) {
         for (MetodoDePago metodo : metodos) {
-            if (metodo.getFacturas().isEmpty()) {
-                agregarFila(modelo, metodo, null);
-            } else {
-                for (Factura factura : metodo.getFacturas()) {
-                    agregarFila(modelo, metodo, factura);
-                }
-            }
+            agregarFila(modelo, metodo, null);
         }
     }
 
@@ -52,7 +41,7 @@ public class MetodoDePagoControlador {
                 factura == null || factura.getCliente() == null ? null : factura.getCliente().getId(),
                 metodo.getPago(),
                 metodo.getDescripcion(),
-                metodo.isEstado()
+                metodo.getEstado()
         });
     }
 
@@ -236,7 +225,7 @@ public class MetodoDePagoControlador {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Object[]> total = em.createQuery(
                     "SELECT m.id, f.numero, c.nombre, m.pago, m.descripcion, m.estado " +
-                            "FROM MetodoDePago m LEFT JOIN m.facturas f LEFT JOIN f.cliente c " +
+                            "FROM Factura f RIGHT JOIN f.metodoPago m LEFT JOIN f.cliente c " +
                             "ORDER BY m.id ASC, f.id ASC",
                     Object[].class
             ).getResultList();
@@ -265,7 +254,7 @@ public class MetodoDePagoControlador {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Object[]> metodos = em.createQuery(
                     "SELECT m.id, f.numero, c.nombre, m.pago, m.descripcion, m.estado " +
-                            "FROM MetodoDePago m LEFT JOIN m.facturas f LEFT JOIN f.cliente c " +
+                            "FROM Factura f RIGHT JOIN f.metodoPago m LEFT JOIN f.cliente c " +
                             "WHERE LOWER(m.pago) = LOWER(:tipo) ORDER BY m.id ASC, f.id ASC",
                     Object[].class
             ).setParameter("tipo", tipo).getResultList();

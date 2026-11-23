@@ -1,12 +1,11 @@
 package Examen.controlador.ventas;
 
-import Examen.modelo.ventas.*;
-import Examen.modelo.inventario.*;
-import Examen.modelo.compras.*;
-import Examen.modelo.organizacion.*;
-
-import Examen.vista.VentanaEmpresa;
+import Examen.modelo.inventario.Productos;
+import Examen.modelo.ventas.Cliente;
+import Examen.modelo.ventas.Factura;
+import Examen.modelo.ventas.FacturaDetalle;
 import Examen.util.ConexionJPA;
+import Examen.vista.VentanaEmpresa;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 
@@ -126,7 +125,7 @@ public class FacturaControlador {
 
             FacturaDetalle detalle = f.getDetalles().isEmpty() ? null : f.getDetalles().get(0);
             if (detalle != null) {
-                devolverStock(detalle.getProducto(), detalle.getCantidad());
+                devolverStock(detalle.getProductos(), detalle.getCantidad());
             }
 
             tx.commit();
@@ -155,7 +154,7 @@ public class FacturaControlador {
             Factura f = em.find(Factura.class, id);
             if (f != null) {
                 for (FacturaDetalle d : f.getDetalles()) {
-                    devolverStock(d.getProducto(), d.getCantidad());
+                    devolverStock(d.getProductos(), d.getCantidad());
                 }
                 em.remove(f);
             }
@@ -194,7 +193,9 @@ public class FacturaControlador {
             Factura f = em.find(Factura.class, ((Number) vista.tbl_FFacturas.getValueAt(fila, 0)).intValue());
             if (f != null && !f.getDetalles().isEmpty()) {
                 FacturaDetalle d = f.getDetalles().get(0);
-                vista.cmb_FProducto.setSelectedItem(d.getProducto().getNombre());
+                if (d.getProductos() != null) {
+                    vista.cmb_FProducto.setSelectedItem(d.getProductos().getNombre());
+                }
             }
         }
     }
@@ -202,7 +203,7 @@ public class FacturaControlador {
     private FacturaDetalle crearDetalle(Factura f, Productos p, int cantidad) {
         FacturaDetalle linea = new FacturaDetalle();
         linea.setFactura(f);
-        linea.setProducto(p);
+        linea.setProductos(p);
         linea.setCantidad(cantidad);
         linea.setPrecioUnitario(BigDecimal.valueOf(p.getPrecio()));
         return linea;
@@ -315,12 +316,11 @@ public class FacturaControlador {
             Object[] total = em.createQuery(
                     "SELECT MAX(f.total), MIN(f.total) FROM Factura f", Object[].class
             ).getSingleResult();
-            StringBuilder resultado = new StringBuilder();
-            resultado.append("Máximo de ventas: ")
-                    .append(total[0])
-                    .append("\nMínimo de ventas: ")
-                    .append(total[1]);
-            mostrarResultado(resultado.toString(), "Máximo de ventas:", "Mínimo de ventas:");
+            String resultado = "Máximo de ventas: " +
+                    total[0] +
+                    "\nMínimo de ventas: " +
+                    total[1];
+            mostrarResultado(resultado, "Máximo de ventas:", "Mínimo de ventas:");
         }
     }
 

@@ -1,10 +1,6 @@
 package Examen.modelo.ventas;
 
-import Examen.modelo.ventas.*;
-import Examen.modelo.inventario.*;
-import Examen.modelo.compras.*;
-import Examen.modelo.organizacion.*;
-
+import Examen.modelo.inventario.Productos;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,74 +10,37 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "factura_detalle",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"factura_id", "producto_id"}))
+@Table(
+        name = "factura_detalle",
+        uniqueConstraints = @UniqueConstraint(name = "uq_factura_producto", columnNames = {"factura_id", "producto_id"}),
+        indexes = @Index(name = "idx_detalle_factura", columnList = "factura_id")
+)
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class FacturaDetalle {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "factura_id", nullable = false)
+    @JoinColumn(name = "factura_id", nullable = false, foreignKey = @ForeignKey(name = "fk_detalle_factura"))
     private Factura factura;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "producto_id", nullable = false)
-    private Productos producto;
+    @JoinColumn(name = "producto_id", nullable = false, foreignKey = @ForeignKey(name = "fk_detalle_producto"))
+    private Productos productos;
 
     @Column(nullable = false)
-    private int cantidad;
+    private Integer cantidad;
 
     @Column(name = "precio_unitario", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioUnitario;
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public Factura getFactura() {
-        return factura;
-    }
-
-    public void setFactura(Factura factura) {
-        this.factura = factura;
-    }
-
-    public Productos getProducto() {
-        return producto;
-    }
-
-    public void setProducto(Productos producto) {
-        this.producto = producto;
-    }
-
-    public int getCantidad() {
-        return cantidad;
-    }
-
-    public void setCantidad(int cantidad) {
-        this.cantidad = cantidad;
-    }
-
-    public BigDecimal getPrecioUnitario() {
-        return precioUnitario;
-    }
-
-    public void setPrecioUnitario(BigDecimal precioUnitario) {
-        this.precioUnitario = precioUnitario;
-    }
-
     @Override
     public String toString() {
-        return "FacturaDetalle{id=" + id + ", cantidad=" + cantidad + "}";
+        return (productos != null ? productos.getNombre() : "Producto") + " x" + cantidad;
     }
 }
