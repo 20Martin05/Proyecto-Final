@@ -11,15 +11,21 @@ import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
 /**
- * Gestiona proveedores y compras relacionadas.
+ * Controlador de proveedores: gestiona el CRUD de proveedores y ejecuta consultas JPQL relacionadas.
  */
 public class ProveedorControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Recibe la vista principal para acceder a los campos y tablas de proveedores.
+     */
     public ProveedorControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Convierte a mayúscula la primera letra de cada palabra del texto recibido.
+     */
     private String capitalizar(String texto) {
         if (texto == null || texto.isBlank()) return "";
         String[] palabras = texto.trim().toLowerCase().split("\\s+");
@@ -31,21 +37,33 @@ public class ProveedorControlador {
         return sb.toString();
     }
 
+    /**
+     * Muestra la salida de las consultas JPQL en la tabla correspondiente de la vista.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLPV, texto, etiquetas);
     }
 
+    /**
+     * Crea el modelo de tabla con las columnas de proveedor.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "RUC", "Nombre", "Teléfono", "Correo", "Dirección", "Estado"}, 0);
     }
 
+    /**
+     * Llena el modelo de tabla iterando sobre la lista de proveedores.
+     */
     private void llenar(DefaultTableModel modelo, List<Proveedor> proveedores) {
         for (Proveedor proveedor : proveedores) {
             agregarFila(modelo, proveedor);
         }
     }
 
+    /**
+     * Agrega una fila a la tabla con los atributos del proveedor.
+     */
     private void agregarFila(DefaultTableModel modelo, Proveedor proveedor) {
         modelo.addRow(new Object[]{
                 proveedor.getId(),
@@ -58,6 +76,9 @@ public class ProveedorControlador {
         });
     }
 
+    /**
+     * Consulta todos los proveedores ordenados por ID y actualiza la tabla de la vista.
+     */
     public void PVlistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_PVTabla.setRowSorter(null);
@@ -68,6 +89,9 @@ public class ProveedorControlador {
         vista.tbl_PVTabla.setModel(modelo);
     }
 
+    /**
+     * Valida que los campos obligatorios del proveedor no estén vacíos.
+     */
     private boolean camposValidos(String ruc, String nombre, String telefono, String correo, String direccion) {
         if (ruc.isBlank() || nombre.isBlank() || telefono.isBlank() || correo.isBlank() || direccion.isBlank()) {
             JOptionPane.showMessageDialog(vista, "Ruc, Nombre, Teléfono, Correo, Dirección son obligatorios.");
@@ -76,6 +100,9 @@ public class ProveedorControlador {
         return true;
     }
 
+    /**
+     * Crea y guarda un nuevo proveedor en la base de datos usando una transacción JPA.
+     */
     public void PVguardar() {
         String ruc = vista.txt_PVRuc.getText().trim();
         String nombre = vista.txt_PVNombre.getText().trim();
@@ -108,6 +135,9 @@ public class ProveedorControlador {
         }
     }
 
+    /**
+     * Actualiza los datos del proveedor seleccionado dentro de una transacción y refresca la tabla.
+     */
     public void PVactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -142,6 +172,9 @@ public class ProveedorControlador {
         }
     }
 
+    /**
+     * Solicita confirmación y elimina de la base de datos el proveedor seleccionado.
+     */
     public void PVeliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -167,6 +200,9 @@ public class ProveedorControlador {
         }
     }
 
+    /**
+     * Limpia todos los campos de texto del formulario de proveedores.
+     */
     public void Plimpiar() {
         vista.txt_PVRuc.setText("");
         vista.txt_PVNombre.setText("");
@@ -175,6 +211,9 @@ public class ProveedorControlador {
         vista.txt_PVDireccion.setText("");
     }
 
+    /**
+     * Obtiene el ID del proveedor seleccionado en la tabla mapeando la fila de vista al modelo.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_PVTabla.getSelectedRow();
         if (filaVista < 0) {
@@ -185,48 +224,95 @@ public class ProveedorControlador {
     }
 
     /**
-     * Muestra todos los proveedores registrados.
+     * Consulta JPQL que lista todos los proveedores mostrando ID, nombre y correo.
      */
     public void PVTodos() {
-        PVlistar();
-    }
-
-    /**
-     * Consulta proveedores activos.
-     */
-    public void PVActivos() {
+        vista.tbl_JPQLPV.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Proveedor> lista = em.createQuery("SELECT p FROM Proveedor p WHERE p.estado = true ORDER BY p.nombre", Proveedor.class).getResultList();
-            StringBuilder texto = new StringBuilder();
-            lista.forEach(p -> texto.append(p.getId()).append(" - ").append(p.getNombre()).append(" - ").append(p.getCorreo()).append("\n"));
-            mostrarResultado(texto.toString(), "ID", "Nombre", "Correo");
+            List<Proveedor> lista = em.createQuery(
+                    "SELECT p FROM Proveedor p ORDER BY p.id ASC", Proveedor.class
+            ).getResultList();
+
+            StringBuilder resultado = new StringBuilder();
+            for (Proveedor p : lista) {
+                resultado.append(" - ID: ")
+                        .append(p.getId())
+                        .append(" - Nombre: ")
+                        .append(p.getNombre())
+                        .append(" - Correo: ")
+                        .append(p.getCorreo())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Correo");
         }
     }
 
     /**
-     * Consulta proveedores que tienen compras asociadas.
+     * Consulta JPQL que obtiene los proveedores activos (`estado = true`) ordenados por nombre.
+     */
+    public void PVActivos() {
+        vista.tbl_JPQLPV.setEnabled(true);
+        try (EntityManager em = ConexionJPA.crearEntityManager()) {
+            List<Proveedor> lista = em.createQuery(
+                    "SELECT p FROM Proveedor p WHERE p.estado = true ORDER BY p.nombre", Proveedor.class
+            ).getResultList();
+
+            StringBuilder resultado = new StringBuilder();
+            for (Proveedor p : lista) {
+                resultado.append(" - ID: ")
+                        .append(p.getId())
+                        .append(" - Nombre: ")
+                        .append(p.getNombre())
+                        .append(" - Correo: ")
+                        .append(p.getCorreo())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Correo");
+        }
+    }
+
+    /**
+     * Consulta JPQL que cuenta cuántas compras tiene cada proveedor ordenando por cantidad descendente.
      */
     public void PVConCompras() {
+        vista.tbl_JPQLPV.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Object[]> lista = em.createQuery(
                     "SELECT c.proveedor.nombre, COUNT(c) FROM Compra c GROUP BY c.proveedor.id, c.proveedor.nombre ORDER BY COUNT(c) DESC",
                     Object[].class
             ).getResultList();
-            StringBuilder texto = new StringBuilder();
-            lista.forEach(p -> texto.append(p[0]).append(" - compras: ").append(p[1]).append("\n"));
-            mostrarResultado(texto.toString(), "Proveedor", "Compras");
+
+            StringBuilder resultado = new StringBuilder();
+            for (Object[] p : lista) {
+                resultado.append(" - Proveedor: ")
+                        .append(p[0])
+                        .append(" - Compras: ")
+                        .append(p[1])
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Proveedor", "Compras");
         }
     }
 
     /**
-     * Consulta proveedores ordenados alfabéticamente por ciudad/dirección.
+     * Consulta JPQL que ordena los proveedores por dirección y nombre.
      */
     public void PVPorCiudad() {
+        vista.tbl_JPQLPV.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Proveedor> lista = em.createQuery("SELECT p FROM Proveedor p ORDER BY p.direccion, p.nombre", Proveedor.class).getResultList();
-            StringBuilder texto = new StringBuilder();
-            lista.forEach(p -> texto.append(p.getNombre()).append(" - ").append(p.getDireccion()).append("\n"));
-            mostrarResultado(texto.toString(), "Proveedor", "Dirección");
+            List<Proveedor> lista = em.createQuery(
+                    "SELECT p FROM Proveedor p ORDER BY p.direccion, p.nombre", Proveedor.class
+            ).getResultList();
+
+            StringBuilder resultado = new StringBuilder();
+            for (Proveedor p : lista) {
+                resultado.append(" - Proveedor: ")
+                        .append(p.getNombre())
+                        .append(" - Dirección: ")
+                        .append(p.getDireccion())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Proveedor", "Dirección");
         }
     }
 }

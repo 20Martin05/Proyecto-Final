@@ -12,15 +12,21 @@ import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
 /**
- * Gestiona productos, precios y existencias.
+ * Controlador de productos: gestiona el CRUD, búsqueda por nombre y consultas JPQL de inventario.
  */
 public class ProductosControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Recibe la vista principal para leer campos del formulario y actualizar tablas.
+     */
     public ProductosControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Pone en mayúscula la primera letra de cada palabra del texto recibido.
+     */
     private String capitalizar(String texto) {
         if (texto == null || texto.isBlank()) return "";
         String[] palabras = texto.trim().toLowerCase().split("\\s+");
@@ -32,10 +38,16 @@ public class ProductosControlador {
         return sb.toString();
     }
 
+    /**
+     * Crea el modelo de tabla con las columnas principales de un producto.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(new String[]{"ID", "Categoria ID", "Nombre", "Precio", "Cantidad"}, 0);
     }
 
+    /**
+     * Llena el modelo de tabla con los productos recibidos y el ID de su categoría si existe.
+     */
     private void llenar(DefaultTableModel modelo, List<Productos> lista) {
         for (Productos p : lista) {
             Integer catId = p.getCategoria() == null ? null : p.getCategoria().getId();
@@ -43,6 +55,9 @@ public class ProductosControlador {
         }
     }
 
+    /**
+     * Consulta todos los productos ordenados por ID y actualiza la tabla principal.
+     */
     public void Plistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_PProductos.setRowSorter(null);
@@ -53,6 +68,9 @@ public class ProductosControlador {
         vista.tbl_PProductos.setModel(modelo);
     }
 
+    /**
+     * Busca productos cuyo nombre coincida parcialmente con el texto indicado sin importar mayúsculas.
+     */
     public List<Productos> PbuscarPorNombre(String nombre) {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             return em.createQuery("SELECT p FROM Productos p WHERE LOWER(p.nombre) LIKE LOWER(:nombre) ORDER BY p.id ASC", Productos.class)
@@ -61,6 +79,9 @@ public class ProductosControlador {
         }
     }
 
+    /**
+     * Carga en la tabla los productos filtrados por nombre.
+     */
     public void PbuscarYMostrar(String texto) {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_PProductos.setRowSorter(null);
@@ -69,10 +90,16 @@ public class ProductosControlador {
         vista.tbl_PProductos.setModel(modelo);
     }
 
+    /**
+     * Envía los resultados de las consultas JPQL a la tabla de reportes de productos.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLProductos, texto, etiquetas);
     }
 
+    /**
+     * Verifica que nombre, precio y cantidad no estén vacíos.
+     */
     private boolean camposValidos(String nombre, String precio, String cantidad) {
         if (nombre.isBlank() || precio.isBlank() || cantidad.isBlank()) {
             JOptionPane.showMessageDialog(vista, "Nombre, precio y cantidad son obligatorios.");
@@ -81,6 +108,9 @@ public class ProductosControlador {
         return true;
     }
 
+    /**
+     * Valida campos, convierte precio y cantidad, asocia categoría y guarda el nuevo producto.
+     */
     public void Pguardar() {
         String nombre = vista.txt_PNombre.getText().trim();
         String precio = vista.txt_PPrecio.getText().trim();
@@ -113,6 +143,9 @@ public class ProductosControlador {
         }
     }
 
+    /**
+     * Actualiza los datos del producto seleccionado dentro de una transacción y refresca la tabla.
+     */
     public void Pactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -147,6 +180,9 @@ public class ProductosControlador {
         }
     }
 
+    /**
+     * Busca en la base de datos la entidad Categoria correspondiente al valor seleccionado en el combo.
+     */
     private Categoria categoriaSeleccionada(EntityManager em) {
         Object seleccion = vista.cmb_PCategoria.getSelectedItem();
         if (seleccion == null || seleccion.toString().isBlank()) return null;
@@ -155,6 +191,9 @@ public class ProductosControlador {
                 .getResultStream().findFirst().orElse(null);
     }
 
+    /**
+     * Solicita confirmación y elimina de la base de datos el producto seleccionado.
+     */
     public void Peliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -180,12 +219,18 @@ public class ProductosControlador {
         }
     }
 
+    /**
+     * Vacía las cajas de texto del formulario de productos.
+     */
     public void Plimpiar() {
         vista.txt_PNombre.setText("");
         vista.txt_PPrecio.setText("");
         vista.txt_PCantidad.setText("");
     }
 
+    /**
+     * Devuelve el ID del producto seleccionado convirtiendo la fila de vista al modelo.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_PProductos.getSelectedRow();
         if (filaVista < 0) {
@@ -195,6 +240,9 @@ public class ProductosControlador {
         return ((Number) vista.tbl_PProductos.getValueAt(vista.tbl_PProductos.convertRowIndexToModel(filaVista), 0)).intValue();
     }
 
+    /**
+     * Consulta JPQL que muestra ID, nombre, precio y cantidad de todos los productos ordenados por ID.
+     */
     public void ProductosTotal() {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Object[]> productos = em.createQuery(
@@ -217,6 +265,9 @@ public class ProductosControlador {
         }
     }
 
+    /**
+     * Consulta JPQL que calcula el precio máximo y mínimo entre todos los productos.
+     */
     public void MaximoYMinimoPrecio() {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             Object[] precio = em.createQuery(
@@ -231,6 +282,9 @@ public class ProductosControlador {
         }
     }
 
+    /**
+     * Consulta JPQL que calcula la cantidad máxima y mínima en existencia entre los productos.
+     */
     public void MaximoYMinimoCantidad() {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             Object[] cantidad = em.createQuery(

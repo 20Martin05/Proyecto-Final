@@ -15,30 +15,45 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Gestiona compras mediante CRUD y consultas JPQL.
+ * Controlador de compras: conecta la vista Swing con JPA para operaciones CRUD y consultas JPQL.
  */
 public class CompraControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Guarda la referencia a la vista principal para leer inputs y refrescar tablas o combos.
+     */
     public CompraControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Envía el texto de una consulta JPQL a la tabla de reportes de compras en la vista.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLCO, texto, etiquetas);
     }
 
+    /**
+     * Crea el modelo de tabla con las columnas principales de una compra.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "Número", "Fecha", "Total", "Proveedor ID", "Sucursal ID", "Estado"}, 0);
     }
 
+    /**
+     * Recorre la lista de compras obtenida de la base de datos y agrega cada registro al modelo.
+     */
     private void llenar(DefaultTableModel modelo, List<Compra> compras) {
         for (Compra compra : compras) {
             agregarFila(modelo, compra);
         }
     }
 
+    /**
+     * Inserta una fila con los datos de una compra, extrayendo los IDs de proveedor y sucursal si existen.
+     */
     private void agregarFila(DefaultTableModel modelo, Compra compra) {
         modelo.addRow(new Object[]{
                 compra.getId(),
@@ -51,16 +66,48 @@ public class CompraControlador {
         });
     }
 
+    /**
+     * Recarga los combos de selección y llena la tabla principal con todas las compras ordenadas por ID.
+     */
     public void COlistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_COTabla.setRowSorter(null);
         vista.tbl_COTabla.setAutoCreateColumnsFromModel(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
+            cargarCombos(em);
             llenar(modelo, em.createQuery("FROM Compra c ORDER BY c.id ASC", Compra.class).getResultList());
         }
         vista.tbl_COTabla.setModel(modelo);
     }
 
+    /**
+     * Consulta proveedores y sucursales para poblar sus respectivos JComboBox.
+     */
+    private void cargarCombos(EntityManager em) {
+        vista.cmb_COProveedor.removeAllItems();
+        for (Proveedor p : em.createQuery("FROM Proveedor p ORDER BY p.id", Proveedor.class).getResultList()) {
+            vista.cmb_COProveedor.addItem(p);
+        }
+        vista.cmb_COSucursal.removeAllItems();
+        for (Sucursal s : em.createQuery("FROM Sucursal s ORDER BY s.id", Sucursal.class).getResultList()) {
+            vista.cmb_COSucursal.addItem(s);
+        }
+    }
+
+    /**
+     * Extrae el ID como String del elemento seleccionado en un combo de proveedor, sucursal o texto.
+     */
+    private String valorCombo(JComboBox combo) {
+        Object valor = combo.getSelectedItem();
+        if (valor == null) return "";
+        if (valor instanceof Proveedor proveedor) return String.valueOf(proveedor.getId());
+        if (valor instanceof Sucursal sucursal) return String.valueOf(sucursal.getId());
+        return valor.toString().trim();
+    }
+
+    /**
+     * Comprueba que ningún campo obligatorio del formulario esté vacío antes de operar.
+     */
     private boolean camposValidos(String numero, String fecha, String total, String proveedorId, String sucursalId) {
         if (numero.isBlank() || fecha.isBlank() || total.isBlank() || proveedorId.isBlank() || sucursalId.isBlank()) {
             JOptionPane.showMessageDialog(vista, "Número, Fecha, Total, Proveedor y Sucursal son obligatorios.");
@@ -69,12 +116,15 @@ public class CompraControlador {
         return true;
     }
 
+    /**
+     * Valida campos, convierte tipos, verifica que existan proveedor y sucursal y persiste una nueva compra.
+     */
     public void COguardar() {
         String numero = vista.txt_CONumero.getText().trim();
         String fecha = vista.txt_COFecha.getText().trim();
         String totalStr = vista.txt_COTotal.getText().trim();
-        String proveedorIdStr = vista.txt_COProveedor.getText().trim();
-        String sucursalIdStr = vista.txt_COSucursal.getText().trim();
+        String proveedorIdStr = valorCombo(vista.cmb_COProveedor);
+        String sucursalIdStr = valorCombo(vista.cmb_COSucursal);
         if (!camposValidos(numero, fecha, totalStr, proveedorIdStr, sucursalIdStr)) return;
 
         EntityManager em = ConexionJPA.crearEntityManager();
@@ -118,6 +168,9 @@ public class CompraControlador {
         }
     }
 
+    /**
+     * Actualiza la compra seleccionada dentro de una transacción JPA y refresca la tabla.
+     */
     public void COactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -125,8 +178,8 @@ public class CompraControlador {
         String numero = vista.txt_CONumero.getText().trim();
         String fecha = vista.txt_COFecha.getText().trim();
         String totalStr = vista.txt_COTotal.getText().trim();
-        String proveedorIdStr = vista.txt_COProveedor.getText().trim();
-        String sucursalIdStr = vista.txt_COSucursal.getText().trim();
+        String proveedorIdStr = valorCombo(vista.cmb_COProveedor);
+        String sucursalIdStr = valorCombo(vista.cmb_COSucursal);
         if (!camposValidos(numero, fecha, totalStr, proveedorIdStr, sucursalIdStr)) return;
 
         EntityManager em = ConexionJPA.crearEntityManager();
@@ -169,6 +222,9 @@ public class CompraControlador {
         }
     }
 
+    /**
+     * Pide confirmación y elimina de la base de datos la compra seleccionada en la tabla.
+     */
     public void COeliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -194,14 +250,20 @@ public class CompraControlador {
         }
     }
 
+    /**
+     * Vacía los campos de texto y deselecciona los combos del formulario de compras.
+     */
     public void COlimpiar() {
         vista.txt_CONumero.setText("");
         vista.txt_COFecha.setText("");
         vista.txt_COTotal.setText("");
-        vista.txt_COProveedor.setText("");
-        vista.txt_COSucursal.setText("");
+        vista.cmb_COProveedor.setSelectedIndex(-1);
+        vista.cmb_COSucursal.setSelectedIndex(-1);
     }
 
+    /**
+     * Devuelve el ID de la fila seleccionada convirtiendo el índice de vista al índice del modelo.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_COTabla.getSelectedRow();
         if (filaVista < 0) {
@@ -212,7 +274,7 @@ public class CompraControlador {
     }
 
     /**
-     * Ejecuta la consulta JPQL de todas las compras.
+     * Ejecuta una consulta JPQL para listar todas las compras ordenadas por ID.
      */
     public void COTodas() {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
@@ -225,33 +287,54 @@ public class CompraControlador {
     }
 
     /**
-     * Ejecuta la consulta/listado correspondiente a la entidad.
+     * Consulta JPQL que filtra las compras con estado "Recibida" ordenadas por fecha e ID descendentes.
      */
     public void CORecibidas() {
+        vista.tbl_JPQLCO.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Compra> compras = em.createQuery("SELECT c FROM Compra c WHERE c.estado = :estado ORDER BY c.fecha DESC", Compra.class).setParameter("estado", "Recibida").getResultList();
+            List<Compra> compras = em.createQuery(
+                    "SELECT c FROM Compra c WHERE LOWER(TRIM(c.estado)) = LOWER(:estado) ORDER BY c.fecha DESC, c.id DESC",
+                    Compra.class
+            ).setParameter("estado", "Recibida").getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Compra c : compras)
-                resultado.append(" - Número: ").append(c.getNumero()).append(" - Fecha: ").append(c.getFecha()).append(" - Total: ").append(c.getTotal()).append("\n");
+            for (Compra c : compras) {
+                resultado.append(" - Número: ")
+                        .append(c.getNumero())
+                        .append(" - Fecha: ")
+                        .append(c.getFecha())
+                        .append(" - Total: ")
+                        .append(c.getTotal())
+                        .append("\n");
+            }
             mostrarResultado(resultado.toString(), "Número", "Fecha", "Total");
         }
     }
 
     /**
-     * Ejecuta la consulta/listado correspondiente a la entidad.
+     * Consulta JPQL que obtiene el total máximo y mínimo registrado entre las compras.
      */
-    public void COMayorTotal() {
+    public void COMayorYMinimoTotal() {
+        vista.tbl_JPQLCO.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Compra> compras = em.createQuery("SELECT c FROM Compra c ORDER BY c.total DESC", Compra.class).getResultList();
+            Object[] extremos = em.createQuery(
+                    "SELECT MAX(c.total), MIN(c.total) FROM Compra c",
+                    Object[].class
+            ).getSingleResult();
+
             StringBuilder resultado = new StringBuilder();
-            for (Compra c : compras)
-                resultado.append(" - Número: ").append(c.getNumero()).append(" - Total: ").append(c.getTotal()).append("\n");
-            mostrarResultado(resultado.toString(), "Número", "Total");
+            resultado.append(" - Máximo Total: ")
+                    .append(extremos[0])
+                    .append(" - Mínimo Total: ")
+                    .append(extremos[1])
+                    .append("\n");
+
+            mostrarResultado(resultado.toString(), "Máximo Total", "Mínimo Total");
         }
     }
 
     /**
-     * Ejecuta la consulta/listado correspondiente a la entidad.
+     * Consulta JPQL que agrupa compras por proveedor con conteo y suma total ordenados de mayor a menor.
      */
     public void COPorProveedor() {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {

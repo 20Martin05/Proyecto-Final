@@ -11,19 +11,28 @@ import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
 /**
- * Gestiona categorías y productos relacionados.
+ * Controlador de categorías: administra el CRUD de categorías y sus reportes JPQL.
  */
 public class CategoriaControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Guarda la referencia de la vista principal para leer controles y actualizar tablas.
+     */
     public CategoriaControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Envía los datos formateados de una consulta JPQL a la tabla de categorías.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLCategoria, texto, etiquetas);
     }
 
+    /**
+     * Consulta todas las categorías ordenadas por ID y las carga en la tabla principal.
+     */
     public void Clistar() {
         DefaultTableModel modelo = new DefaultTableModel(
                 new String[]{"ID", "Nombre", "Descripción", "Estado"}, 0);
@@ -37,6 +46,9 @@ public class CategoriaControlador {
         }
     }
 
+    /**
+     * Verifica que se haya elegido un nombre válido en el combo de categoría.
+     */
     private boolean nombreValido() {
         if (vista.cmb_CNombre.getSelectedItem() == null
                 || vista.cmb_CNombre.getSelectedItem().toString().isBlank()) {
@@ -46,6 +58,9 @@ public class CategoriaControlador {
         return true;
     }
 
+    /**
+     * Crea y guarda una nueva categoría en la base de datos dentro de una transacción.
+     */
     public void Cguardar() {
         if (!nombreValido()) return;
 
@@ -69,6 +84,9 @@ public class CategoriaControlador {
         }
     }
 
+    /**
+     * Actualiza la categoría seleccionada en la tabla con los valores actuales del formulario.
+     */
     public void Cactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -94,6 +112,9 @@ public class CategoriaControlador {
         }
     }
 
+    /**
+     * Comprueba que la categoría no tenga productos asociados antes de confirmarla y eliminarla.
+     */
     public void Celiminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -125,12 +146,18 @@ public class CategoriaControlador {
         }
     }
 
+    /**
+     * Restablece los campos de categoría a su estado inicial.
+     */
     public void Climpiar() {
         vista.cmb_CNombre.setSelectedIndex(0);
         vista.txt_CDescripcion.setText("");
         vista.cmb_CEstado.setSelectedIndex(0);
     }
 
+    /**
+     * Obtiene el ID de la categoría seleccionada mapeando la fila visible al modelo de la tabla.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_CCategorias.getSelectedRow();
         if (filaVista < 0) {
@@ -140,6 +167,9 @@ public class CategoriaControlador {
         return ((Number) vista.tbl_CCategorias.getValueAt(vista.tbl_CCategorias.convertRowIndexToModel(filaVista), 0)).intValue();
     }
 
+    /**
+     * Consulta JPQL que muestra todas las categorías con sus datos básicos ordenadas por ID.
+     */
     public void CategoriasTotal() {
         vista.tbl_JPQLCategoria.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
@@ -160,10 +190,11 @@ public class CategoriaControlador {
             }
             mostrarResultado(resultado.toString(), "ID", "Nombre", "Descripción", "Estado");
         }
-
-
     }
 
+    /**
+     * Consulta JPQL que lista únicamente las categorías activas ordenadas por ID.
+     */
     public void CategoriasActivas() {
         vista.tbl_JPQLCategoria.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
@@ -183,11 +214,14 @@ public class CategoriaControlador {
         }
     }
 
+    /**
+     * Consulta JPQL que muestra los productos que tienen categoría asignada junto con su categoría.
+     */
     public void CategoriasConProductos() {
         vista.tbl_JPQLCategoria.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Object[]> categorias = em.createQuery(
-                    "SELECT DISTINCT p.categoria.id, p.nombre, p.categoria.nombre, p.nombre FROM Productos p " +
+                    "SELECT DISTINCT p.categoria.id, p.nombre, p.categoria.nombre FROM Productos p " +
                             "WHERE p.categoria IS NOT NULL ORDER BY p.categoria.id ASC",
                     Object[].class
             ).getResultList();
@@ -199,12 +233,10 @@ public class CategoriaControlador {
                         .append(p[1])
                         .append(" - Categoría: ")
                         .append(p[2])
-                        .append(" - Producto: ")
-                        .append(p[3])
                         .append("\n");
             }
 
-            mostrarResultado(resultado.toString(), "ID", "Producto:", "Categoría:", "Producto:");
+            mostrarResultado(resultado.toString(), "ID", "Producto:", "Categoría:");
         }
     }
 }
