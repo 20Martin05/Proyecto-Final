@@ -24,6 +24,12 @@ public class Rol {
     @Column(length = 255)
     private String descripcion;
 
+    @Column(name = "nivel_acceso", length = 50)
+    private String nivelAcceso;
+
+    @Column(length = 255)
+    private String permisos;
+
     @Column(nullable = false)
     private Boolean estado = true;
 
