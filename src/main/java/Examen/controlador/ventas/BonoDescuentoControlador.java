@@ -14,15 +14,21 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Gestiona bonos, porcentajes y vigencias.
+ * Controlador de bonos de descuento: gestiona el CRUD de bonos, vigencias y consultas JPQL.
  */
 public class BonoDescuentoControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Recibe la vista principal para leer campos del formulario y actualizar tablas.
+     */
     public BonoDescuentoControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Capitaliza la inicial de cada palabra para estandarizar el texto ingresado.
+     */
     private String capitalizar(String texto) {
         if (texto == null || texto.isBlank()) return "";
         String[] palabras = texto.trim().toLowerCase().split("\\s+");
@@ -34,21 +40,33 @@ public class BonoDescuentoControlador {
         return sb.toString();
     }
 
+    /**
+     * Envía los resultados formateados de una consulta JPQL a la tabla de bonos.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLBD, texto, etiquetas);
     }
 
+    /**
+     * Crea el modelo de tabla con las columnas principales de un bono de descuento.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "Código", "Descripción", "Porcentaje", "Monto Mínimo", "Inicio", "Fin", "Estado"}, 0);
     }
 
+    /**
+     * Recorre la lista de bonos y agrega cada registro al modelo de tabla.
+     */
     private void llenar(DefaultTableModel modelo, List<BonoDescuento> bonos) {
         for (BonoDescuento bono : bonos) {
             agregarFila(modelo, bono, null);
         }
     }
 
+    /**
+     * Inserta una fila en la tabla con los atributos del bono de descuento.
+     */
     private void agregarFila(DefaultTableModel modelo, BonoDescuento bono, Factura factura) {
         modelo.addRow(new Object[]{
                 bono.getId(),
@@ -62,6 +80,9 @@ public class BonoDescuentoControlador {
         });
     }
 
+    /**
+     * Consulta todos los bonos ordenados por ID y refresca la tabla principal.
+     */
     public void BDlistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_BDTabla.setRowSorter(null);
@@ -72,6 +93,9 @@ public class BonoDescuentoControlador {
         vista.tbl_BDTabla.setModel(modelo);
     }
 
+    /**
+     * Valida que código, descripción, porcentaje y monto mínimo no estén vacíos.
+     */
     private boolean camposValidos(String codigo, String descripcion, String porcentaje, String montoMinimo) {
         if (codigo.isBlank() || descripcion.isBlank() || porcentaje.isBlank() || montoMinimo.isBlank()) {
             JOptionPane.showMessageDialog(vista, "Código, Descripción, Porcentaje y Monto Mínimo son obligatorios.");
@@ -80,6 +104,9 @@ public class BonoDescuentoControlador {
         return true;
     }
 
+    /**
+     * Crea y guarda un nuevo bono activo con vigencia de 3 meses desde la fecha actual.
+     */
     public void BDguardar() {
         String codigo = vista.txt_BDCodigo.getText().trim();
         String descripcion = vista.txt_BDDescripcion.getText().trim();
@@ -116,6 +143,9 @@ public class BonoDescuentoControlador {
         }
     }
 
+    /**
+     * Actualiza los datos del bono seleccionado dentro de una transacción y refresca la tabla.
+     */
     public void BDactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -152,6 +182,9 @@ public class BonoDescuentoControlador {
         }
     }
 
+    /**
+     * Solicita confirmación y elimina de la base de datos el bono seleccionado.
+     */
     public void BDeliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -177,6 +210,9 @@ public class BonoDescuentoControlador {
         }
     }
 
+    /**
+     * Limpia todas las cajas de texto del formulario de bonos.
+     */
     public void BDlimpiar() {
         vista.txt_BDCodigo.setText("");
         vista.txt_BDDescripcion.setText("");
@@ -185,6 +221,9 @@ public class BonoDescuentoControlador {
         vista.txt_BDFechaVigencia.setText("");
     }
 
+    /**
+     * Obtiene el ID del bono seleccionado mapeando el índice visible al modelo de la tabla.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_BDTabla.getSelectedRow();
         if (filaVista < 0) {
@@ -195,50 +234,95 @@ public class BonoDescuentoControlador {
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que lista todos los bonos con su código y porcentaje ordenados por ID.
      */
     public void BDTodos() {
+        vista.tbl_JPQLBD.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<BonoDescuento> registros = em.createQuery("SELECT b FROM BonoDescuento b ORDER BY b.id ASC", BonoDescuento.class).getResultList();
+            List<BonoDescuento> registros = em.createQuery(
+                    "SELECT b FROM BonoDescuento b ORDER BY b.id ASC", BonoDescuento.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (BonoDescuento registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "BonoDescuento");
+            for (BonoDescuento b : registros) {
+                resultado.append(" - ID: ")
+                        .append(b.getId())
+                        .append(" - Código: ")
+                        .append(b.getCodigo())
+                        .append(" - Porcentaje: ")
+                        .append(b.getPorcentaje())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Código", "Porcentaje");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que filtra los bonos activos (`estado = true`) ordenados por ID.
      */
     public void BDActivos() {
+        vista.tbl_JPQLBD.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<BonoDescuento> registros = em.createQuery("SELECT b FROM BonoDescuento b ORDER BY b.id ASC", BonoDescuento.class).getResultList();
+            List<BonoDescuento> registros = em.createQuery(
+                    "SELECT b FROM BonoDescuento b WHERE b.estado = true ORDER BY b.id ASC", BonoDescuento.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (BonoDescuento registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "BonoDescuento");
+            for (BonoDescuento b : registros) {
+                resultado.append(" - Código: ")
+                        .append(b.getCodigo())
+                        .append(" - Descripción: ")
+                        .append(b.getDescripcion())
+                        .append(" - Porcentaje: ")
+                        .append(b.getPorcentaje())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Código", "Descripción", "Porcentaje");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que calcula el porcentaje máximo y mínimo entre todos los bonos.
      */
-    public void BDMayorPorcentaje() {
+    public void BDMayorYMinimoPorcentaje() {
+        vista.tbl_JPQLBD.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<BonoDescuento> registros = em.createQuery("SELECT b FROM BonoDescuento b ORDER BY b.id ASC", BonoDescuento.class).getResultList();
-            StringBuilder resultado = new StringBuilder();
-            for (BonoDescuento registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "BonoDescuento");
+            Object[] extremos = em.createQuery(
+                    "SELECT MAX(b.porcentaje), MIN(b.porcentaje) FROM BonoDescuento b",
+                    Object[].class
+            ).getSingleResult();
+
+            String resultado = " - Máximo Porcentaje: " +
+                    extremos[0] +
+                    " - Mínimo Porcentaje: " +
+                    extremos[1] +
+                    "\n";
+
+            mostrarResultado(resultado, "Máximo Porcentaje", "Mínimo Porcentaje");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que lista los bonos activos ordenados de forma descendente por ID.
      */
     public void BDVigentes() {
+        vista.tbl_JPQLBD.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<BonoDescuento> registros = em.createQuery("SELECT b FROM BonoDescuento b ORDER BY b.id ASC", BonoDescuento.class).getResultList();
+            List<BonoDescuento> registros = em.createQuery(
+                    "SELECT b FROM BonoDescuento b WHERE b.estado = true ORDER BY b.id DESC", BonoDescuento.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (BonoDescuento registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "BonoDescuento");
+            for (BonoDescuento b : registros) {
+                resultado.append(" - ID: ")
+                        .append(b.getId())
+                        .append(" - Código: ")
+                        .append(b.getCodigo())
+                        .append(" - Porcentaje: ")
+                        .append(b.getPorcentaje())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Código", "Porcentaje");
         }
     }
 }

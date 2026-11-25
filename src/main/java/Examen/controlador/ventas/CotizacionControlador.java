@@ -14,41 +14,45 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Gestiona cotizaciones y totales.
+ * Controlador de cotizaciones: gestiona el CRUD de cotizaciones, validez, totales y consultas JPQL.
  */
 public class CotizacionControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Recibe la vista principal para leer campos y actualizar tablas o combos de cotizaciones.
+     */
     public CotizacionControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
-    private String capitalizar(String texto) {
-        if (texto == null || texto.isBlank()) return "";
-        String[] palabras = texto.trim().toLowerCase().split("\\s+");
-        StringBuilder sb = new StringBuilder();
-        for (String p : palabras) {
-            if (sb.length() > 0) sb.append(' ');
-            sb.append(Character.toUpperCase(p.charAt(0))).append(p.substring(1));
-        }
-        return sb.toString();
-    }
-
+    /**
+     * Envía los resultados formateados de las consultas JPQL a la tabla de cotizaciones.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLCT, texto, etiquetas);
     }
 
+    /**
+     * Define las columnas de la tabla principal de cotizaciones.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "Número", "Fecha", "Total", "Cliente ID", "Validez", "Estado"}, 0);
     }
 
+    /**
+     * Recorre la lista de cotizaciones y agrega cada registro al modelo de tabla.
+     */
     private void llenar(DefaultTableModel modelo, List<Cotizacion> cotizaciones) {
         for (Cotizacion cotizacion : cotizaciones) {
             agregarFila(modelo, cotizacion);
         }
     }
 
+    /**
+     * Inserta una fila en la tabla con los datos de la cotización y el ID de su cliente si existe.
+     */
     private void agregarFila(DefaultTableModel modelo, Cotizacion cotizacion) {
         modelo.addRow(new Object[]{
                 cotizacion.getId(),
@@ -61,16 +65,43 @@ public class CotizacionControlador {
         });
     }
 
+    /**
+     * Actualiza el combo de clientes y carga todas las cotizaciones ordenadas por ID en la tabla.
+     */
     public void CTlistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_CTTabla.setRowSorter(null);
         vista.tbl_CTTabla.setAutoCreateColumnsFromModel(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
+            cargarCombos(em);
             llenar(modelo, em.createQuery("FROM Cotizacion c ORDER BY c.id ASC", Cotizacion.class).getResultList());
         }
         vista.tbl_CTTabla.setModel(modelo);
     }
 
+    /**
+     * Consulta los clientes registrados para llenar el JComboBox de cotizaciones.
+     */
+    private void cargarCombos(EntityManager em) {
+        vista.cmb_CTCliente.removeAllItems();
+        for (Cliente c : em.createQuery("FROM Cliente c ORDER BY c.id ASC", Cliente.class).getResultList()) {
+            vista.cmb_CTCliente.addItem(c);
+        }
+    }
+
+    /**
+     * Extrae el ID como String del cliente seleccionado en el combo.
+     */
+    private String valorCombo(JComboBox combo) {
+        Object valor = combo.getSelectedItem();
+        if (valor == null) return "";
+        if (valor instanceof Cliente cliente) return String.valueOf(cliente.getId());
+        return valor.toString().trim();
+    }
+
+    /**
+     * Verifica que número, fecha, total, cliente y validez estén completos.
+     */
     private boolean camposValidos(String numero, String fecha, String total, String clienteId, String validez) {
         if (numero.isBlank() || fecha.isBlank() || total.isBlank() || clienteId.isBlank() || validez.isBlank()) {
             JOptionPane.showMessageDialog(vista, "Número, Fecha, Total, Cliente y Validez son obligatorios.");
@@ -79,11 +110,14 @@ public class CotizacionControlador {
         return true;
     }
 
+    /**
+     * Valida datos, verifica que exista el cliente y guarda una nueva cotización en estado "Vigente".
+     */
     public void CTguardar() {
         String numero = vista.txt_CTNumero.getText().trim();
         String fecha = vista.txt_CTFecha.getText().trim();
         String totalStr = vista.txt_CTTotal.getText().trim();
-        String clienteIdStr = vista.txt_CTCliente.getText().trim();
+        String clienteIdStr = valorCombo(vista.cmb_CTCliente);
         String validezStr = vista.txt_CTValidez.getText().trim();
         if (!camposValidos(numero, fecha, totalStr, clienteIdStr, validezStr)) return;
 
@@ -123,6 +157,9 @@ public class CotizacionControlador {
         }
     }
 
+    /**
+     * Actualiza la cotización seleccionada dentro de una transacción y refresca la tabla.
+     */
     public void CTactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -130,7 +167,7 @@ public class CotizacionControlador {
         String numero = vista.txt_CTNumero.getText().trim();
         String fecha = vista.txt_CTFecha.getText().trim();
         String totalStr = vista.txt_CTTotal.getText().trim();
-        String clienteIdStr = vista.txt_CTCliente.getText().trim();
+        String clienteIdStr = valorCombo(vista.cmb_CTCliente);
         String validezStr = vista.txt_CTValidez.getText().trim();
         if (!camposValidos(numero, fecha, totalStr, clienteIdStr, validezStr)) return;
 
@@ -169,6 +206,9 @@ public class CotizacionControlador {
         }
     }
 
+    /**
+     * Solicita confirmación y elimina de la base de datos la cotización seleccionada.
+     */
     public void CTeliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -194,14 +234,20 @@ public class CotizacionControlador {
         }
     }
 
+    /**
+     * Limpia las cajas de texto y deselecciona el combo de cliente.
+     */
     public void CTlimpiar() {
         vista.txt_CTNumero.setText("");
         vista.txt_CTFecha.setText("");
         vista.txt_CTTotal.setText("");
-        vista.txt_CTCliente.setText("");
+        vista.cmb_CTCliente.setSelectedIndex(-1);
         vista.txt_CTValidez.setText("");
     }
 
+    /**
+     * Obtiene el ID de la cotización seleccionada convirtiendo la fila visible al modelo.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_CTTabla.getSelectedRow();
         if (filaVista < 0) {
@@ -212,50 +258,109 @@ public class CotizacionControlador {
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que lista todas las cotizaciones ordenadas por ID.
      */
     public void CTTodas() {
+        vista.tbl_JPQLCT.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Cotizacion> registros = em.createQuery("SELECT c FROM Cotizacion c ORDER BY c.id ASC", Cotizacion.class).getResultList();
+            List<Cotizacion> registros = em.createQuery(
+                    "SELECT c FROM Cotizacion c ORDER BY c.id ASC", Cotizacion.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Cotizacion registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Cotizacion");
+            for (Cotizacion c : registros) {
+                resultado.append(" - ID: ")
+                        .append(c.getId())
+                        .append(" - Número: ")
+                        .append(c.getNumero())
+                        .append(" - Fecha: ")
+                        .append(c.getFecha())
+                        .append(" - Total: ")
+                        .append(c.getTotal())
+                        .append(" - Estado: ")
+                        .append(c.getEstado())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Número", "Fecha", "Total", "Estado");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que filtra las cotizaciones vigentes ordenadas por fecha e ID descendentes.
      */
     public void CTVigentes() {
+        vista.tbl_JPQLCT.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Cotizacion> registros = em.createQuery("SELECT c FROM Cotizacion c ORDER BY c.id ASC", Cotizacion.class).getResultList();
+            List<Cotizacion> registros = em.createQuery(
+                    "SELECT c FROM Cotizacion c WHERE LOWER(TRIM(c.estado)) = LOWER(:estado) ORDER BY c.fecha DESC, c.id DESC",
+                    Cotizacion.class
+            ).setParameter("estado", "Vigente").getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Cotizacion registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Cotizacion");
+            for (Cotizacion c : registros) {
+                resultado.append(" - ID: ")
+                        .append(c.getId())
+                        .append(" - Número: ")
+                        .append(c.getNumero())
+                        .append(" - Fecha: ")
+                        .append(c.getFecha())
+                        .append(" - Total: ")
+                        .append(c.getTotal())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Número", "Fecha", "Total");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que ordena las cotizaciones de mayor a menor total.
      */
     public void CTMayorTotal() {
+        vista.tbl_JPQLCT.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Cotizacion> registros = em.createQuery("SELECT c FROM Cotizacion c ORDER BY c.id ASC", Cotizacion.class).getResultList();
+            List<Cotizacion> registros = em.createQuery(
+                    "SELECT c FROM Cotizacion c ORDER BY c.total DESC, c.id ASC", Cotizacion.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Cotizacion registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Cotizacion");
+            for (Cotizacion c : registros) {
+                resultado.append(" - ID: ")
+                        .append(c.getId())
+                        .append(" - Número: ")
+                        .append(c.getNumero())
+                        .append(" - Total: ")
+                        .append(c.getTotal())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Número", "Total");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL con LEFT JOIN que agrupa cotizaciones por cliente con conteo y suma total.
      */
     public void CTPorCliente() {
+        vista.tbl_JPQLCT.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Cotizacion> registros = em.createQuery("SELECT c FROM Cotizacion c ORDER BY c.id ASC", Cotizacion.class).getResultList();
+            List<Object[]> registros = em.createQuery(
+                    "SELECT COALESCE(cl.nombre, 'Sin cliente'), COUNT(c), COALESCE(SUM(c.total), 0) " +
+                            "FROM Cotizacion c LEFT JOIN c.cliente cl " +
+                            "GROUP BY cl.id, cl.nombre " +
+                            "ORDER BY COALESCE(SUM(c.total), 0) DESC, COUNT(c) DESC",
+                    Object[].class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Cotizacion registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Cotizacion");
+            for (Object[] fila : registros) {
+                resultado.append(" - Cliente: ")
+                        .append(fila[0])
+                        .append(" - Cotizaciones: ")
+                        .append(fila[1])
+                        .append(" - Total: ")
+                        .append(fila[2])
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Cliente", "Cotizaciones", "Total");
         }
     }
 }

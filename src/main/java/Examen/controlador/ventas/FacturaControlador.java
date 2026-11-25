@@ -15,22 +15,37 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Controlador de facturas: administra el CRUD de facturas, control de stock y reportes de ventas en JPQL.
+ */
 public class FacturaControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Recibe la vista principal para leer campos del formulario y actualizar tablas o combos.
+     */
     public FacturaControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Envía los resultados de las consultas JPQL a la tabla de reportes de facturas.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLFactura, texto, etiquetas);
     }
 
+    /**
+     * Define las columnas de la tabla principal de facturas.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "Cliente ID", "Cliente", "Número", "Fecha", "Subtotal", "Impuesto", "Total"}, 0);
     }
 
+    /**
+     * Recorre la lista de facturas y agrega cada registro al modelo de tabla.
+     */
     private void llenar(DefaultTableModel m, List<Factura> facturas) {
         for (Factura f : facturas) {
             Integer clienteId = f.getCliente() != null ? f.getCliente().getId() : null;
@@ -42,6 +57,9 @@ public class FacturaControlador {
         }
     }
 
+    /**
+     * Consulta todas las facturas ordenadas por ID y refresca la tabla principal.
+     */
     public void Flistar() {
         vista.tbl_FFacturas.setRowSorter(null);
         DefaultTableModel m = crearModelo();
@@ -52,6 +70,9 @@ public class FacturaControlador {
         vista.tbl_FFacturas.setModel(m);
     }
 
+    /**
+     * Carga los nombres de clientes y productos disponibles en los combos de facturación.
+     */
     public void cargarCombos() {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             if (vista.cmb_FCliente != null) {
@@ -71,7 +92,9 @@ public class FacturaControlador {
         }
     }
 
-
+    /**
+     * Busca facturas cuyo nombre de cliente coincida parcialmente con el texto ingresado.
+     */
     public List<Factura> FbuscarPorCliente(String cliente) {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             return em.createQuery(
@@ -82,6 +105,9 @@ public class FacturaControlador {
         }
     }
 
+    /**
+     * Actualiza la tabla principal con las facturas filtradas por cliente.
+     */
     public void FbuscarYMostrar(String texto) {
         vista.tbl_FFacturas.setRowSorter(null);
         DefaultTableModel modelo = crearModelo();
@@ -90,6 +116,9 @@ public class FacturaControlador {
         vista.tbl_FFacturas.setModel(modelo);
     }
 
+    /**
+     * Crea y guarda una nueva factura con sus datos de cabecera dentro de una transacción.
+     */
     public void Fguardar() {
         EntityManager em = ConexionJPA.crearEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -110,8 +139,9 @@ public class FacturaControlador {
         }
     }
 
-    // Nota: la factura se trata como de una sola línea. Si necesitas varias,
-    // hay que cambiar la lógica para actualizar o crear cada detalle.
+    /**
+     * Actualiza la factura seleccionada y devuelve al inventario el stock del primer detalle si existe.
+     */
     public void Factualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -139,6 +169,9 @@ public class FacturaControlador {
         }
     }
 
+    /**
+     * Pide confirmación, devuelve el stock de los detalles al inventario y elimina la factura.
+     */
     public void Feliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -169,6 +202,9 @@ public class FacturaControlador {
         }
     }
 
+    /**
+     * Limpia las cajas de texto del formulario de facturas.
+     */
     public void Flimpiar() {
         vista.txt_FNumero.setText("");
         vista.txt_FFecha.setText("");
@@ -177,6 +213,9 @@ public class FacturaControlador {
         vista.txt_FTotal.setText("");
     }
 
+    /**
+     * Carga los datos de la fila seleccionada en los campos del formulario y combos.
+     */
     public void Fcargar() {
         int filaVista = vista.tbl_FFacturas.getSelectedRow();
         if (filaVista < 0) return;
@@ -200,6 +239,9 @@ public class FacturaControlador {
         }
     }
 
+    /**
+     * Construye un objeto FacturaDetalle vinculando factura, producto, cantidad y precio unitario.
+     */
     private FacturaDetalle crearDetalle(Factura f, Productos p, int cantidad) {
         FacturaDetalle linea = new FacturaDetalle();
         linea.setFactura(f);
@@ -209,6 +251,9 @@ public class FacturaControlador {
         return linea;
     }
 
+    /**
+     * Lee los campos de cabecera de la vista, valida el cliente y los asigna a la factura.
+     */
     private void leerCabecera(EntityManager em, Factura f) {
         f.setNumero(vista.txt_FNumero.getText().trim());
         f.setFecha(LocalDate.parse(vista.txt_FFecha.getText().trim()));
@@ -225,6 +270,9 @@ public class FacturaControlador {
         f.setCliente(c);
     }
 
+    /**
+     * Busca y devuelve la entidad Productos correspondiente al nombre seleccionado en el combo.
+     */
     private Productos productoSeleccionado(EntityManager em) {
         Object sel = vista.cmb_FProducto.getSelectedItem();
         if (sel == null) throw new IllegalStateException("Selecciona un producto");
@@ -234,7 +282,9 @@ public class FacturaControlador {
                 .orElseThrow(() -> new IllegalStateException("Producto no encontrado"));
     }
 
-
+    /**
+     * Verifica disponibilidad y resta la cantidad vendida del stock del producto.
+     */
     private void descontarStock(Productos p, int cantidad) {
         if (p.getCantidad() < cantidad) {
             throw new IllegalStateException("Stock insuficiente de " + p.getNombre()
@@ -243,10 +293,16 @@ public class FacturaControlador {
         p.setCantidad(p.getCantidad() - cantidad);
     }
 
+    /**
+     * Suma de vuelta al producto la cantidad de unidades liberadas.
+     */
     private void devolverStock(Productos p, int cantidad) {
         p.setCantidad(p.getCantidad() + cantidad);
     }
 
+    /**
+     * Recupera el ID de la factura seleccionada mapeando el índice visible al modelo.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_FFacturas.getSelectedRow();
         if (filaVista < 0) {
@@ -256,11 +312,14 @@ public class FacturaControlador {
         return ((Number) vista.tbl_FFacturas.getValueAt(vista.tbl_FFacturas.convertRowIndexToModel(filaVista), 0)).intValue();
     }
 
+    /**
+     * Consulta JPQL que lista todas las facturas con cliente, número, fecha y total.
+     */
     public void FacturasTotal() {
         vista.tbl_FFacturas.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Factura> facturas = em.createQuery(
-                            "SELECT f FROM Factura f JOIN f.cliente ORDER BY f.id ASC", Factura.class)
+                            "SELECT f FROM Factura f ORDER BY f.id ASC", Factura.class)
                     .getResultList();
             StringBuilder resultado = new StringBuilder();
             for (Factura f : facturas) {
@@ -281,6 +340,9 @@ public class FacturaControlador {
         }
     }
 
+    /**
+     * Consulta JPQL que detalla subtotales, impuestos y totales, y calcula la suma global de ventas.
+     */
     public void VentasTotal() {
         vista.tbl_JPQLFactura.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
@@ -310,6 +372,9 @@ public class FacturaControlador {
         }
     }
 
+    /**
+     * Consulta JPQL que obtiene el monto de venta máximo y mínimo entre las facturas.
+     */
     public void MaximoYMinimoTotal() {
         vista.tbl_JPQLFactura.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
@@ -324,6 +389,9 @@ public class FacturaControlador {
         }
     }
 
+    /**
+     * Consulta JPQL que lista el ID y fecha de cada factura ordenada por ID.
+     */
     public void FacturasPorFecha() {
         vista.tbl_JPQLFactura.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
@@ -343,6 +411,9 @@ public class FacturaControlador {
         }
     }
 
+    /**
+     * Consulta JPQL que lista los clientes registrados con ID, nombre y apellido.
+     */
     public void FacturasPorCliente() {
         vista.tbl_JPQLFactura.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {

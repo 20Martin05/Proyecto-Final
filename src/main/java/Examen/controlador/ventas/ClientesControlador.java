@@ -10,24 +10,38 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
+/**
+ * Controlador de clientes: gestiona el CRUD, búsqueda por nombre y consultas JPQL de clientes.
+ */
 @SuppressWarnings("unchecked")
 public class ClientesControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Recibe la vista principal para leer campos y actualizar tablas o combos.
+     */
     public ClientesControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
-
+    /**
+     * Envía los resultados de las consultas JPQL a la tabla correspondiente de clientes.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLClientes, texto, etiquetas);
     }
 
+    /**
+     * Define las columnas principales de la tabla de clientes.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "Nombre", "Apellido", "Cédula", "Teléfono", "Correo"}, 0);
     }
 
+    /**
+     * Capitaliza la inicial de cada palabra para estandarizar nombres y apellidos.
+     */
     private String capitalizar(String texto) {
         if (texto == null || texto.isBlank()) return "";
         String[] palabras = texto.trim().toLowerCase().split("\\s+");
@@ -39,6 +53,9 @@ public class ClientesControlador {
         return sb.toString();
     }
 
+    /**
+     * Recorre la lista de clientes y agrega cada registro al modelo de tabla.
+     */
     private void llenar(DefaultTableModel modelo, List<Cliente> lista) {
         for (Cliente c : lista) {
             modelo.addRow(new Object[]{
@@ -47,6 +64,9 @@ public class ClientesControlador {
         }
     }
 
+    /**
+     * Consulta todos los clientes ordenados por ID y actualiza la tabla principal.
+     */
     public void CLlistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_CLClientes.setRowSorter(null);
@@ -57,6 +77,9 @@ public class ClientesControlador {
         vista.tbl_CLClientes.setModel(modelo);
     }
 
+    /**
+     * Carga los números de factura existentes en el combo auxiliar de facturas.
+     */
     public void cargarComboFacturas() {
         if (vista.cmb_PRFactura == null) return;
         vista.cmb_PRFactura.removeAllItems();
@@ -67,6 +90,9 @@ public class ClientesControlador {
         }
     }
 
+    /**
+     * Busca clientes cuyo nombre contenga el texto indicado sin distinguir mayúsculas.
+     */
     public List<Cliente> CLbuscarPorNombre(String nombre) {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             return em.createQuery(
@@ -77,6 +103,9 @@ public class ClientesControlador {
         }
     }
 
+    /**
+     * Muestra en la tabla los clientes filtrados por nombre.
+     */
     public void CLbuscarYMostrar(String texto) {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_CLClientes.setRowSorter(null);
@@ -85,6 +114,9 @@ public class ClientesControlador {
         vista.tbl_CLClientes.setModel(modelo);
     }
 
+    /**
+     * Recupera el ID del cliente seleccionado mapeando la fila visible al modelo de tabla.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_CLClientes.getSelectedRow();
         if (filaVista < 0) {
@@ -95,6 +127,9 @@ public class ClientesControlador {
         return ((Number) vista.tbl_CLClientes.getValueAt(fila, 0)).intValue();
     }
 
+    /**
+     * Verifica que nombre, apellido y cédula no estén vacíos.
+     */
     private boolean camposValidos(String nombre, String apellido, String cedula) {
         if (nombre.isBlank() || apellido.isBlank() || cedula.isBlank()) {
             JOptionPane.showMessageDialog(vista, "Nombre, apellido y cédula son obligatorios.");
@@ -103,6 +138,29 @@ public class ClientesControlador {
         return true;
     }
 
+    /**
+     * Carga los clientes en el combo de cotizaciones.
+     */
+    private void cargarCombos(EntityManager em) {
+        vista.cmb_CTCliente.removeAllItems();
+        for (Cliente c : em.createQuery("FROM Cliente c ORDER BY c.id ASC", Cliente.class).getResultList()) {
+            vista.cmb_CTCliente.addItem(c);
+        }
+    }
+
+    /**
+     * Extrae el ID como String del cliente seleccionado en un combo.
+     */
+    private String valorComboCliente(JComboBox combo) {
+        Object valor = combo.getSelectedItem();
+        if (valor == null) return "";
+        if (valor instanceof Cliente cliente) return String.valueOf(cliente.getId());
+        return valor.toString().trim();
+    }
+
+    /**
+     * Valida campos, formatea datos y guarda un nuevo cliente en la base de datos.
+     */
     public void CLguardar() {
         String nombre = capitalizar(vista.txt_CLNombre.getText());
         String apellido = capitalizar(vista.txt_CLApellido.getText());
@@ -131,6 +189,9 @@ public class ClientesControlador {
         cargarComboFacturas();
     }
 
+    /**
+     * Actualiza los datos del cliente seleccionado y refresca la tabla principal.
+     */
     public void CLactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -161,6 +222,9 @@ public class ClientesControlador {
         CLlistar();
     }
 
+    /**
+     * Impide borrar clientes con facturas asociadas y elimina el registro seleccionado previa confirmación.
+     */
     public void CLeliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -192,6 +256,9 @@ public class ClientesControlador {
         cargarComboFacturas();
     }
 
+    /**
+     * Limpia todas las cajas de texto del formulario de clientes.
+     */
     public void CLlimpiar() {
         vista.txt_CLNombre.setText("");
         vista.txt_CLApellido.setText("");
@@ -200,6 +267,9 @@ public class ClientesControlador {
         vista.txt_CLCorreo.setText("");
     }
 
+    /**
+     * Consulta JPQL que muestra todos los clientes registrados con sus datos completos.
+     */
     public void ClientesTotal() {
         vista.tbl_JPQLClientes.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
@@ -226,14 +296,19 @@ public class ClientesControlador {
         }
     }
 
+    /**
+     * Consulta JPQL con JOIN que muestra los clientes que tienen facturas emitidas y su número de factura.
+     */
     public void ClientesConFactura() {
         vista.tbl_JPQLClientes.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Object[]> clientes = em.createQuery(
-                    "SELECT DISTINCT c.id, f.numero, c.nombre, c.apellido FROM Cliente c " +
-                            "JOIN c.facturas f ORDER BY c.id ASC",
+                    "SELECT DISTINCT c.id, f.numero, c.nombre, c.apellido " +
+                            "FROM Factura f JOIN f.cliente c " +
+                            "ORDER BY c.id ASC, f.numero ASC",
                     Object[].class
             ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
             for (Object[] c : clientes) {
                 resultado.append(" - ID: ")
@@ -250,6 +325,9 @@ public class ClientesControlador {
         }
     }
 
+    /**
+     * Consulta JPQL que obtiene el ID y nombre de los clientes ordenados por ID.
+     */
     public void ClientesPorNombre() {
         vista.tbl_JPQLClientes.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
@@ -269,6 +347,9 @@ public class ClientesControlador {
         }
     }
 
+    /**
+     * Consulta JPQL que obtiene el ID y apellido de los clientes ordenados por ID.
+     */
     public void ClientesPorApellido() {
         vista.tbl_JPQLClientes.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {

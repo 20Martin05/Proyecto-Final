@@ -12,15 +12,21 @@ import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
 /**
- * Gestiona métodos de envío.
+ * Controlador de métodos de envío: gestiona el CRUD de métodos de envío y sus consultas JPQL.
  */
 public class MetodoDeEnvioControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Recibe la vista principal para leer campos y actualizar tablas de métodos de envío.
+     */
     public MetodoDeEnvioControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Capitaliza la inicial de cada palabra para formatear nombre y descripción.
+     */
     private String capitalizar(String texto) {
         if (texto == null || texto.isBlank()) return "";
         String[] palabras = texto.trim().toLowerCase().split("\\s+");
@@ -32,21 +38,33 @@ public class MetodoDeEnvioControlador {
         return sb.toString();
     }
 
+    /**
+     * Envía los resultados de las consultas JPQL a la tabla correspondiente de métodos de envío.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLME, texto, etiquetas);
     }
 
+    /**
+     * Define las columnas de la tabla principal de métodos de envío.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "Nombre", "Descripción", "Estado"}, 0);
     }
 
+    /**
+     * Recorre la lista de métodos de envío y agrega cada registro al modelo de tabla.
+     */
     private void llenar(DefaultTableModel modelo, List<MetodoDeEnvio> metodos) {
         for (MetodoDeEnvio metodo : metodos) {
             agregarFila(modelo, metodo, null);
         }
     }
 
+    /**
+     * Inserta una fila con los atributos de un MetodoDeEnvio en la tabla.
+     */
     private void agregarFila(DefaultTableModel modelo, MetodoDeEnvio metodo, Factura factura) {
         modelo.addRow(new Object[]{
                 metodo.getId(),
@@ -56,6 +74,9 @@ public class MetodoDeEnvioControlador {
         });
     }
 
+    /**
+     * Consulta todos los métodos de envío ordenados por ID y actualiza la tabla principal.
+     */
     public void MElistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_METabla.setRowSorter(null);
@@ -66,6 +87,9 @@ public class MetodoDeEnvioControlador {
         vista.tbl_METabla.setModel(modelo);
     }
 
+    /**
+     * Verifica que nombre y descripción del método de envío no estén vacíos.
+     */
     private boolean camposValidos(String nombre, String descripcion) {
         if (nombre.isBlank() || descripcion.isBlank()) {
             JOptionPane.showMessageDialog(vista, "Nombre y Descripción son obligatorios.");
@@ -74,6 +98,9 @@ public class MetodoDeEnvioControlador {
         return true;
     }
 
+    /**
+     * Crea y guarda un nuevo método de envío activo dentro de una transacción JPA.
+     */
     public void MEguardar() {
         String nombre = vista.txt_MENombre.getText().trim();
         String descripcion = vista.txt_MEDescripcion.getText().trim();
@@ -101,6 +128,9 @@ public class MetodoDeEnvioControlador {
         }
     }
 
+    /**
+     * Actualiza el método de envío seleccionado con los datos del formulario y refresca la tabla.
+     */
     public void MEactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -130,6 +160,9 @@ public class MetodoDeEnvioControlador {
         }
     }
 
+    /**
+     * Solicita confirmación y elimina de la base de datos el método de envío seleccionado.
+     */
     public void MEeliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -155,6 +188,9 @@ public class MetodoDeEnvioControlador {
         }
     }
 
+    /**
+     * Limpia las cajas de texto del formulario de métodos de envío.
+     */
     public void MElimpiar() {
         vista.txt_MENombre.setText("");
         vista.txt_MEDescripcion.setText("");
@@ -163,6 +199,9 @@ public class MetodoDeEnvioControlador {
         vista.txt_MEEstado.setText("");
     }
 
+    /**
+     * Obtiene el ID del método de envío seleccionado mapeando la fila visible al modelo.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_METabla.getSelectedRow();
         if (filaVista < 0) {
@@ -173,50 +212,100 @@ public class MetodoDeEnvioControlador {
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que lista todos los métodos de envío ordenados por ID.
      */
     public void METodos() {
+        vista.tbl_JPQLME.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<MetodoDeEnvio> registros = em.createQuery("SELECT m FROM MetodoDeEnvio m ORDER BY m.id ASC", MetodoDeEnvio.class).getResultList();
+            List<MetodoDeEnvio> registros = em.createQuery(
+                    "SELECT m FROM MetodoDeEnvio m ORDER BY m.id ASC", MetodoDeEnvio.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (MetodoDeEnvio registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "MetodoDeEnvio");
+            for (MetodoDeEnvio m : registros) {
+                resultado.append(" - ID: ")
+                        .append(m.getId())
+                        .append(" - Nombre: ")
+                        .append(m.getNombre())
+                        .append(" - Descripción: ")
+                        .append(m.getDescripcion())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Descripción");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que filtra los métodos de envío activos (`estado = true`) ordenados por ID.
      */
     public void MEActivos() {
+        vista.tbl_JPQLME.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<MetodoDeEnvio> registros = em.createQuery("SELECT m FROM MetodoDeEnvio m ORDER BY m.id ASC", MetodoDeEnvio.class).getResultList();
+            List<MetodoDeEnvio> registros = em.createQuery(
+                    "SELECT m FROM MetodoDeEnvio m WHERE m.estado = true ORDER BY m.id ASC", MetodoDeEnvio.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (MetodoDeEnvio registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "MetodoDeEnvio");
+            for (MetodoDeEnvio m : registros) {
+                resultado.append(" - ID: ")
+                        .append(m.getId())
+                        .append(" - Nombre: ")
+                        .append(m.getNombre())
+                        .append(" - Descripción: ")
+                        .append(m.getDescripcion())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Descripción");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que busca métodos de envío cuyo nombre o descripción contenga "grat".
      */
     public void MEGratuitos() {
+        vista.tbl_JPQLME.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<MetodoDeEnvio> registros = em.createQuery("SELECT m FROM MetodoDeEnvio m ORDER BY m.id ASC", MetodoDeEnvio.class).getResultList();
+            List<MetodoDeEnvio> registros = em.createQuery(
+                            "SELECT m FROM MetodoDeEnvio m WHERE LOWER(m.nombre) LIKE :gratis OR LOWER(m.descripcion) LIKE :gratis ORDER BY m.id ASC",
+                            MetodoDeEnvio.class
+                    ).setParameter("gratis", "%grat%")
+                    .getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (MetodoDeEnvio registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "MetodoDeEnvio");
+            for (MetodoDeEnvio m : registros) {
+                resultado.append(" - ID: ")
+                        .append(m.getId())
+                        .append(" - Nombre: ")
+                        .append(m.getNombre())
+                        .append(" - Descripción: ")
+                        .append(m.getDescripcion())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Descripción");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que lista los métodos de envío ordenados alfabéticamente por nombre e ID.
      */
     public void MEMenorCosto() {
+        vista.tbl_JPQLME.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<MetodoDeEnvio> registros = em.createQuery("SELECT m FROM MetodoDeEnvio m ORDER BY m.id ASC", MetodoDeEnvio.class).getResultList();
+            List<MetodoDeEnvio> registros = em.createQuery(
+                    "SELECT m FROM MetodoDeEnvio m ORDER BY m.nombre ASC, m.id ASC", MetodoDeEnvio.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (MetodoDeEnvio registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "MetodoDeEnvio");
+            for (MetodoDeEnvio m : registros) {
+                resultado.append(" - ID: ")
+                        .append(m.getId())
+                        .append(" - Nombre: ")
+                        .append(m.getNombre())
+                        .append(" - Descripción: ")
+                        .append(m.getDescripcion())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Descripción");
         }
     }
 }
