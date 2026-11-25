@@ -1,6 +1,7 @@
 package Examen.controlador.organizacion;
 
 import Examen.modelo.organizacion.Empleado;
+import Examen.modelo.organizacion.Sucursal;
 import Examen.util.ConexionJPA;
 import Examen.vista.VentanaEmpresa;
 import jakarta.persistence.EntityManager;
@@ -12,15 +13,21 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Gestiona empleados, cargos y salarios.
+ * Controlador de empleados: administra el CRUD de empleados, cargos, salarios y consultas JPQL.
  */
 public class EmpleadoControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Guarda la referencia de la vista principal para leer campos y actualizar tablas o combos.
+     */
     public EmpleadoControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Convierte a mayúscula la inicial de cada palabra para estandarizar nombres, apellidos y cargos.
+     */
     private String capitalizar(String texto) {
         if (texto == null || texto.isBlank()) return "";
         String[] palabras = texto.trim().toLowerCase().split("\\s+");
@@ -32,21 +39,33 @@ public class EmpleadoControlador {
         return sb.toString();
     }
 
+    /**
+     * Envía los resultados formateados de las consultas JPQL a la tabla de empleados en la vista.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLEM, texto, etiquetas);
     }
 
+    /**
+     * Crea el modelo de tabla con las columnas principales de un empleado.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "Nombre", "Apellido", "Cédula", "Cargo", "Salario", "Sucursal ID", "Estado"}, 0);
     }
 
+    /**
+     * Recorre la lista de empleados y agrega cada registro al modelo de tabla.
+     */
     private void llenar(DefaultTableModel modelo, List<Empleado> empleados) {
         for (Empleado empleado : empleados) {
             agregarFila(modelo, empleado);
         }
     }
 
+    /**
+     * Inserta una fila en la tabla con los atributos del empleado y el ID de su sucursal si existe.
+     */
     private void agregarFila(DefaultTableModel modelo, Empleado empleado) {
         modelo.addRow(new Object[]{
                 empleado.getId(),
@@ -60,36 +79,77 @@ public class EmpleadoControlador {
         });
     }
 
+    /**
+     * Actualiza el combo de sucursales y carga todos los empleados ordenados por ID en la tabla.
+     */
     public void EMlistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_EMTabla.setRowSorter(null);
         vista.tbl_EMTabla.setAutoCreateColumnsFromModel(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
+            cargarCombos(em);
             llenar(modelo, em.createQuery("FROM Empleado e ORDER BY e.id ASC", Empleado.class).getResultList());
         }
         vista.tbl_EMTabla.setModel(modelo);
     }
 
-    private boolean camposValidos(String nombre, String apellido, String cedula, String cargo, String salario) {
-        if (nombre.isBlank() || apellido.isBlank() || cedula.isBlank() || cargo.isBlank() || salario.isBlank()) {
-            JOptionPane.showMessageDialog(vista, "Nombre, Apellido, Cédula, Cargo y Salario son obligatorios.");
+    /**
+     * Consulta las sucursales disponibles para llenar el JComboBox de asignación.
+     */
+    private void cargarCombos(EntityManager em) {
+        vista.cmb_EMSucursal.removeAllItems();
+        for (Sucursal s : em.createQuery("FROM Sucursal s ORDER BY s.id ASC", Sucursal.class).getResultList()) {
+            vista.cmb_EMSucursal.addItem(s);
+        }
+        if (vista.cmb_EMSucursal.getItemCount() > 0) {
+            vista.cmb_EMSucursal.setSelectedIndex(0);
+        }
+    }
+
+    /**
+     * Obtiene el ID como String de la sucursal seleccionada en el combo.
+     */
+    private String valorCombo(JComboBox combo) {
+        Object valor = combo.getSelectedItem();
+        if (valor == null) return "";
+        if (valor instanceof Sucursal sucursal) return String.valueOf(sucursal.getId());
+        return valor.toString().trim();
+    }
+
+    /**
+     * Verifica que ningún campo obligatorio del formulario de empleado esté vacío.
+     */
+    private boolean camposValidos(String nombre, String apellido, String cedula, String cargo, String salario, String sucursalId) {
+        if (nombre.isBlank() || apellido.isBlank() || cedula.isBlank() || cargo.isBlank() || salario.isBlank() || sucursalId.isBlank()) {
+            JOptionPane.showMessageDialog(vista, "Nombre, Apellido, Cédula, Cargo, Salario y Sucursal son obligatorios.");
             return false;
         }
         return true;
     }
 
+    /**
+     * Valida datos, convierte salario, verifica que exista la sucursal y guarda el nuevo empleado activo.
+     */
     public void EMguardar() {
         String nombre = vista.txt_EMNombre.getText().trim();
         String apellido = vista.txt_EMApellido.getText().trim();
         String cedula = vista.txt_EMCedula.getText().trim();
         String cargo = vista.txt_EMCargo.getText().trim();
         String salarioStr = vista.txt_EMSalario.getText().trim();
-        if (!camposValidos(nombre, apellido, cedula, cargo, salarioStr)) return;
+        String sucursalIdStr = valorCombo(vista.cmb_EMSucursal);
+        if (!camposValidos(nombre, apellido, cedula, cargo, salarioStr, sucursalIdStr)) return;
 
         EntityManager em = ConexionJPA.crearEntityManager();
         EntityTransaction tx = em.getTransaction();
         try {
             BigDecimal salario = new BigDecimal(salarioStr);
+            int idSuc = Integer.parseInt(sucursalIdStr);
+
+            Sucursal suc = em.find(Sucursal.class, idSuc);
+            if (suc == null) {
+                JOptionPane.showMessageDialog(vista, "La sucursal con ID " + idSuc + " no existe.");
+                return;
+            }
 
             Empleado nuevo = new Empleado();
             nuevo.setNombre(capitalizar(nombre));
@@ -97,6 +157,7 @@ public class EmpleadoControlador {
             nuevo.setCedula(cedula);
             nuevo.setCargo(capitalizar(cargo));
             nuevo.setSalario(salario);
+            nuevo.setSucursal(suc);
             nuevo.setEstado(true);
 
             tx.begin();
@@ -113,6 +174,9 @@ public class EmpleadoControlador {
         }
     }
 
+    /**
+     * Actualiza los datos del empleado seleccionado dentro de una transacción y refresca la tabla.
+     */
     public void EMactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -122,22 +186,31 @@ public class EmpleadoControlador {
         String cedula = vista.txt_EMCedula.getText().trim();
         String cargo = vista.txt_EMCargo.getText().trim();
         String salarioStr = vista.txt_EMSalario.getText().trim();
-        if (!camposValidos(nombre, apellido, cedula, cargo, salarioStr)) return;
+        String sucursalIdStr = valorCombo(vista.cmb_EMSucursal);
+        if (!camposValidos(nombre, apellido, cedula, cargo, salarioStr, sucursalIdStr)) return;
 
         EntityManager em = ConexionJPA.crearEntityManager();
         EntityTransaction tx = em.getTransaction();
         try {
             BigDecimal salario = new BigDecimal(salarioStr);
+            int idSuc = Integer.parseInt(sucursalIdStr);
 
             tx.begin();
             Empleado emp = em.find(Empleado.class, id);
             if (emp == null) throw new IllegalStateException("El empleado ya no existe");
+
+            Sucursal suc = em.find(Sucursal.class, idSuc);
+            if (suc == null) {
+                JOptionPane.showMessageDialog(vista, "La sucursal con ID " + idSuc + " no existe.");
+                return;
+            }
 
             emp.setNombre(capitalizar(nombre));
             emp.setApellido(capitalizar(apellido));
             emp.setCedula(cedula);
             emp.setCargo(capitalizar(cargo));
             emp.setSalario(salario);
+            emp.setSucursal(suc);
             tx.commit();
 
             JOptionPane.showMessageDialog(vista, "Empleado actualizado con éxito");
@@ -150,6 +223,9 @@ public class EmpleadoControlador {
         }
     }
 
+    /**
+     * Solicita confirmación y elimina de la base de datos el empleado seleccionado.
+     */
     public void EMeliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -175,14 +251,21 @@ public class EmpleadoControlador {
         }
     }
 
+    /**
+     * Limpia las cajas de texto y deselecciona el combo de sucursal.
+     */
     public void EMlimpiar() {
         vista.txt_EMNombre.setText("");
         vista.txt_EMApellido.setText("");
         vista.txt_EMCedula.setText("");
         vista.txt_EMCargo.setText("");
         vista.txt_EMSalario.setText("");
+        vista.cmb_EMSucursal.setSelectedIndex(-1);
     }
 
+    /**
+     * Obtiene el ID del empleado seleccionado convirtiendo el índice de vista al modelo de la tabla.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_EMTabla.getSelectedRow();
         if (filaVista < 0) {
@@ -193,50 +276,106 @@ public class EmpleadoControlador {
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que lista todos los empleados ordenados por ID.
      */
     public void EMTodos() {
+        vista.tbl_JPQLEM.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Empleado> registros = em.createQuery("SELECT e FROM Empleado e ORDER BY e.id ASC", Empleado.class).getResultList();
+            List<Empleado> registros = em.createQuery(
+                    "SELECT e FROM Empleado e ORDER BY e.id ASC", Empleado.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Empleado registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Empleado");
+            for (Empleado e : registros) {
+                resultado.append(" - ID: ")
+                        .append(e.getId())
+                        .append(" - Nombre: ")
+                        .append(e.getNombre())
+                        .append(" - Apellido: ")
+                        .append(e.getApellido())
+                        .append(" - Cargo: ")
+                        .append(e.getCargo())
+                        .append(" - Salario: ")
+                        .append(e.getSalario())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Apellido", "Cargo", "Salario");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que filtra los empleados activos (`estado = true`) ordenados por ID.
      */
     public void EMActivos() {
+        vista.tbl_JPQLEM.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Empleado> registros = em.createQuery("SELECT e FROM Empleado e ORDER BY e.id ASC", Empleado.class).getResultList();
+            List<Empleado> registros = em.createQuery(
+                    "SELECT e FROM Empleado e WHERE e.estado = true ORDER BY e.id ASC", Empleado.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Empleado registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Empleado");
+            for (Empleado e : registros) {
+                resultado.append(" - ID: ")
+                        .append(e.getId())
+                        .append(" - Nombre: ")
+                        .append(e.getNombre())
+                        .append(" - Cargo: ")
+                        .append(e.getCargo())
+                        .append(" - Salario: ")
+                        .append(e.getSalario())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Cargo", "Salario");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que ordena los empleados alfabéticamente por cargo y nombre.
      */
     public void EMPorCargo() {
+        vista.tbl_JPQLEM.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Empleado> registros = em.createQuery("SELECT e FROM Empleado e ORDER BY e.id ASC", Empleado.class).getResultList();
+            List<Empleado> registros = em.createQuery(
+                    "SELECT e FROM Empleado e ORDER BY COALESCE(e.cargo, '') ASC, e.nombre ASC, e.id ASC",
+                    Empleado.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Empleado registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Empleado");
+            for (Empleado e : registros) {
+                resultado.append(" - Cargo: ")
+                        .append(e.getCargo())
+                        .append(" - Nombre: ")
+                        .append(e.getNombre())
+                        .append(" - Apellido: ")
+                        .append(e.getApellido())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Cargo", "Nombre", "Apellido");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que ordena los empleados de mayor a menor salario.
      */
     public void EMMayorSalario() {
+        vista.tbl_JPQLEM.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Empleado> registros = em.createQuery("SELECT e FROM Empleado e ORDER BY e.id ASC", Empleado.class).getResultList();
+            List<Empleado> registros = em.createQuery(
+                    "SELECT e FROM Empleado e ORDER BY COALESCE(e.salario, 0) DESC, e.id ASC",
+                    Empleado.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Empleado registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Empleado");
+            for (Empleado e : registros) {
+                resultado.append(" - Nombre: ")
+                        .append(e.getNombre())
+                        .append(" - Cargo: ")
+                        .append(e.getCargo())
+                        .append(" - Salario: ")
+                        .append(e.getSalario())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Nombre", "Cargo", "Salario");
         }
     }
 }

@@ -13,15 +13,21 @@ import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
 /**
- * Gestiona usuarios, roles y empleados.
+ * Controlador de usuarios: administra el CRUD de credenciales y su vinculación con roles y empleados.
  */
 public class UsuarioControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Recibe la vista principal para leer controles del formulario y actualizar tablas o combos.
+     */
     public UsuarioControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Convierte a mayúscula la inicial de cada palabra del texto recibido.
+     */
     private String capitalizar(String texto) {
         if (texto == null || texto.isBlank()) return "";
         String[] palabras = texto.trim().toLowerCase().split("\\s+");
@@ -33,21 +39,33 @@ public class UsuarioControlador {
         return sb.toString();
     }
 
+    /**
+     * Envía los resultados de las consultas JPQL a la tabla correspondiente de usuarios.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLUS, texto, etiquetas);
     }
 
+    /**
+     * Define las columnas de la tabla principal de usuarios.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "Usuario", "Email", "Rol ID", "Empleado ID", "Estado"}, 0);
     }
 
+    /**
+     * Recorre la lista de usuarios y agrega cada registro al modelo de tabla.
+     */
     private void llenar(DefaultTableModel modelo, List<Usuario> usuarios) {
         for (Usuario usuario : usuarios) {
             agregarFila(modelo, usuario);
         }
     }
 
+    /**
+     * Inserta una fila con los datos del usuario y los IDs de su rol y empleado asociados.
+     */
     private void agregarFila(DefaultTableModel modelo, Usuario usuario) {
         modelo.addRow(new Object[]{
                 usuario.getId(),
@@ -59,16 +77,23 @@ public class UsuarioControlador {
         });
     }
 
+    /**
+     * Actualiza los combos de rol y empleado, y carga todos los usuarios en la tabla principal.
+     */
     public void USlistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_USTabla.setRowSorter(null);
         vista.tbl_USTabla.setAutoCreateColumnsFromModel(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
+            cargarCombos(em);
             llenar(modelo, em.createQuery("FROM Usuario u ORDER BY u.id ASC", Usuario.class).getResultList());
         }
         vista.tbl_USTabla.setModel(modelo);
     }
 
+    /**
+     * Valida que usuario, contraseña, correo, rol y empleado estén completos.
+     */
     private boolean camposValidos(String username, String password, String email, String rolId, String empleadoId) {
         if (username.isBlank() || password.isBlank() || email.isBlank() || rolId.isBlank() || empleadoId.isBlank()) {
             JOptionPane.showMessageDialog(vista, "Usuario, Contraseña, Email, Rol y Empleado son obligatorios.");
@@ -77,12 +102,47 @@ public class UsuarioControlador {
         return true;
     }
 
+    /**
+     * Carga las listas de roles y empleados disponibles en sus respectivos JComboBox.
+     */
+    private void cargarCombos(EntityManager em) {
+        vista.cmb_USRol.removeAllItems();
+        for (Rol r : em.createQuery("FROM Rol r ORDER BY r.id ASC", Rol.class).getResultList()) {
+            vista.cmb_USRol.addItem(r);
+        }
+        if (vista.cmb_USRol.getItemCount() > 0) {
+            vista.cmb_USRol.setSelectedIndex(0);
+        }
+
+        vista.cmb_USEmpleado.removeAllItems();
+        for (Empleado e : em.createQuery("FROM Empleado e ORDER BY e.id ASC", Empleado.class).getResultList()) {
+            vista.cmb_USEmpleado.addItem(e);
+        }
+        if (vista.cmb_USEmpleado.getItemCount() > 0) {
+            vista.cmb_USEmpleado.setSelectedIndex(0);
+        }
+    }
+
+    /**
+     * Extrae el ID como String del rol o empleado seleccionado en un combo.
+     */
+    private String valorCombo(JComboBox combo) {
+        Object valor = combo.getSelectedItem();
+        if (valor == null) return "";
+        if (valor instanceof Rol rol) return String.valueOf(rol.getId());
+        if (valor instanceof Empleado empleado) return String.valueOf(empleado.getId());
+        return valor.toString().trim();
+    }
+
+    /**
+     * Valida campos, verifica existencia de rol y empleado, normaliza credenciales a minúsculas y guarda el usuario.
+     */
     public void USguardar() {
         String username = vista.txt_USUsername.getText().trim();
         String password = vista.txt_USPassword.getText().trim();
         String email = vista.txt_USEmail.getText().trim();
-        String rolIdStr = vista.txt_USRol.getText().trim();
-        String empIdStr = vista.txt_USEmpleado.getText().trim();
+        String rolIdStr = valorCombo(vista.cmb_USRol);
+        String empIdStr = valorCombo(vista.cmb_USEmpleado);
         if (!camposValidos(username, password, email, rolIdStr, empIdStr)) return;
 
         EntityManager em = ConexionJPA.crearEntityManager();
@@ -124,6 +184,9 @@ public class UsuarioControlador {
         }
     }
 
+    /**
+     * Actualiza credenciales, rol y empleado del usuario seleccionado y refresca la tabla.
+     */
     public void USactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -131,8 +194,8 @@ public class UsuarioControlador {
         String username = vista.txt_USUsername.getText().trim();
         String password = vista.txt_USPassword.getText().trim();
         String email = vista.txt_USEmail.getText().trim();
-        String rolIdStr = vista.txt_USRol.getText().trim();
-        String empIdStr = vista.txt_USEmpleado.getText().trim();
+        String rolIdStr = valorCombo(vista.cmb_USRol);
+        String empIdStr = valorCombo(vista.cmb_USEmpleado);
         if (!camposValidos(username, password, email, rolIdStr, empIdStr)) return;
 
         EntityManager em = ConexionJPA.crearEntityManager();
@@ -173,6 +236,9 @@ public class UsuarioControlador {
         }
     }
 
+    /**
+     * Solicita confirmación y elimina de la base de datos el usuario seleccionado.
+     */
     public void USeliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -198,14 +264,20 @@ public class UsuarioControlador {
         }
     }
 
+    /**
+     * Vacía las cajas de texto y reinicia la selección de rol y empleado.
+     */
     public void USlimpiar() {
         vista.txt_USUsername.setText("");
         vista.txt_USPassword.setText("");
         vista.txt_USEmail.setText("");
-        vista.txt_USRol.setText("");
-        vista.txt_USEmpleado.setText("");
+        vista.cmb_USRol.setSelectedIndex(-1);
+        vista.cmb_USEmpleado.setSelectedIndex(-1);
     }
 
+    /**
+     * Obtiene el ID del usuario seleccionado mapeando la fila visible al modelo de la tabla.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_USTabla.getSelectedRow();
         if (filaVista < 0) {
@@ -216,50 +288,96 @@ public class UsuarioControlador {
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que lista todos los usuarios con su username y correo ordenados por ID.
      */
     public void USTodos() {
+        vista.tbl_JPQLUS.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Usuario> registros = em.createQuery("SELECT u FROM Usuario u ORDER BY u.id ASC", Usuario.class).getResultList();
+            List<Usuario> registros = em.createQuery(
+                    "SELECT u FROM Usuario u ORDER BY u.id ASC", Usuario.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Usuario registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Usuario");
+            for (Usuario u : registros) {
+                resultado.append(" - ID: ")
+                        .append(u.getId())
+                        .append(" - Usuario: ")
+                        .append(u.getUsername())
+                        .append(" - Correo: ")
+                        .append(u.getEmail())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Usuario", "Correo");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que filtra los usuarios activos (`estado = true`) ordenados por ID.
      */
     public void USActivos() {
+        vista.tbl_JPQLUS.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Usuario> registros = em.createQuery("SELECT u FROM Usuario u ORDER BY u.id ASC", Usuario.class).getResultList();
+            List<Usuario> registros = em.createQuery(
+                    "SELECT u FROM Usuario u WHERE u.estado = true ORDER BY u.id ASC", Usuario.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Usuario registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Usuario");
+            for (Usuario u : registros) {
+                resultado.append(" - ID: ")
+                        .append(u.getId())
+                        .append(" - Usuario: ")
+                        .append(u.getUsername())
+                        .append(" - Correo: ")
+                        .append(u.getEmail())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Usuario", "Correo");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL con LEFT JOIN que ordena los usuarios según el nombre de su rol y username.
      */
     public void USPorRol() {
+        vista.tbl_JPQLUS.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Usuario> registros = em.createQuery("SELECT u FROM Usuario u ORDER BY u.id ASC", Usuario.class).getResultList();
+            List<Usuario> registros = em.createQuery(
+                    "SELECT u FROM Usuario u LEFT JOIN u.rol rl " +
+                            "ORDER BY COALESCE(rl.nombre, '') ASC, COALESCE(u.username, '') ASC, u.id ASC",
+                    Usuario.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Usuario registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Usuario");
+            for (Usuario u : registros) {
+                resultado.append(" - Usuario: ")
+                        .append(u.getUsername())
+                        .append(" - Rol: ")
+                        .append(u.getRol() != null ? u.getRol().getNombre() : "Sin rol")
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Usuario", "Rol");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que muestra los usuarios que tienen un empleado vinculado (`empleado IS NOT NULL`).
      */
     public void USConEmpleado() {
+        vista.tbl_JPQLUS.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Usuario> registros = em.createQuery("SELECT u FROM Usuario u ORDER BY u.id ASC", Usuario.class).getResultList();
+            List<Usuario> registros = em.createQuery(
+                    "SELECT u FROM Usuario u WHERE u.empleado IS NOT NULL ORDER BY u.id ASC", Usuario.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Usuario registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Usuario");
+            for (Usuario u : registros) {
+                resultado.append(" - Usuario: ")
+                        .append(u.getUsername())
+                        .append(" - Empleado: ")
+                        .append(u.getEmpleado() != null ? u.getEmpleado().getNombre() : "N/A")
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Usuario", "Empleado");
         }
     }
 }

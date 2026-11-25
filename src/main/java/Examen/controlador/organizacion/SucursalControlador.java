@@ -11,15 +11,21 @@ import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
 /**
- * Gestiona sucursales y empleados.
+ * Controlador de sucursales: gestiona el CRUD de sucursales y sus consultas JPQL de ubicación y personal.
  */
 public class SucursalControlador {
     private final VentanaEmpresa vista;
 
+    /**
+     * Guarda la referencia de la vista principal para leer campos y refrescar tablas de sucursales.
+     */
     public SucursalControlador(VentanaEmpresa vista) {
         this.vista = vista;
     }
 
+    /**
+     * Pone en mayúscula la inicial de cada palabra para formatear nombre, ciudad y dirección.
+     */
     private String capitalizar(String texto) {
         if (texto == null || texto.isBlank()) return "";
         String[] palabras = texto.trim().toLowerCase().split("\\s+");
@@ -31,21 +37,33 @@ public class SucursalControlador {
         return sb.toString();
     }
 
+    /**
+     * Muestra los resultados de las consultas JPQL en la tabla correspondiente de sucursales.
+     */
     private void mostrarResultado(String texto, String... etiquetas) {
         vista.mostrarResultado(vista.tbl_JPQLSC, texto, etiquetas);
     }
 
+    /**
+     * Define las columnas de la tabla principal de sucursales.
+     */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
                 new String[]{"ID", "Nombre", "Ciudad", "Dirección", "Teléfono", "Estado"}, 0);
     }
 
+    /**
+     * Recorre la lista de sucursales y agrega cada registro al modelo de tabla.
+     */
     private void llenar(DefaultTableModel modelo, List<Sucursal> sucursales) {
         for (Sucursal sucursal : sucursales) {
             agregarFila(modelo, sucursal);
         }
     }
 
+    /**
+     * Inserta una fila con los atributos de una Sucursal en el modelo de la tabla.
+     */
     private void agregarFila(DefaultTableModel modelo, Sucursal sucursal) {
         modelo.addRow(new Object[]{
                 sucursal.getId(),
@@ -57,6 +75,9 @@ public class SucursalControlador {
         });
     }
 
+    /**
+     * Consulta todas las sucursales ordenadas por ID y actualiza la tabla de la vista.
+     */
     public void SClistar() {
         DefaultTableModel modelo = crearModelo();
         vista.tbl_SCTabla.setRowSorter(null);
@@ -67,6 +88,9 @@ public class SucursalControlador {
         vista.tbl_SCTabla.setModel(modelo);
     }
 
+    /**
+     * Valida que nombre, ciudad, dirección y teléfono no estén vacíos.
+     */
     private boolean camposValidos(String nombre, String ciudad, String direccion, String telefono) {
         if (nombre.isBlank() || ciudad.isBlank() || direccion.isBlank() || telefono.isBlank()) {
             JOptionPane.showMessageDialog(vista, "Nombre, Ciudad, Dirección y Teléfono son obligatorios.");
@@ -75,6 +99,9 @@ public class SucursalControlador {
         return true;
     }
 
+    /**
+     * Crea y guarda una nueva sucursal activa en la base de datos dentro de una transacción.
+     */
     public void SCguardar() {
         String nombre = vista.txt_SCNombre.getText().trim();
         String ciudad = vista.txt_SCCiudad.getText().trim();
@@ -106,6 +133,9 @@ public class SucursalControlador {
         }
     }
 
+    /**
+     * Actualiza los datos de la sucursal seleccionada y refresca la tabla principal.
+     */
     public void SCactualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -139,6 +169,9 @@ public class SucursalControlador {
         }
     }
 
+    /**
+     * Solicita confirmación y elimina de la base de datos la sucursal seleccionada.
+     */
     public void SCeliminar() {
         int id = idSeleccionado();
         if (id == -1) return;
@@ -164,6 +197,9 @@ public class SucursalControlador {
         }
     }
 
+    /**
+     * Limpia todas las cajas de texto del formulario de sucursales.
+     */
     public void SClimpiar() {
         vista.txt_SCNombre.setText("");
         vista.txt_SCCiudad.setText("");
@@ -172,6 +208,9 @@ public class SucursalControlador {
         vista.txt_SCEstado.setText("");
     }
 
+    /**
+     * Recupera el ID de la sucursal seleccionada mapeando el índice de vista al modelo.
+     */
     private int idSeleccionado() {
         int filaVista = vista.tbl_SCTabla.getSelectedRow();
         if (filaVista < 0) {
@@ -182,50 +221,103 @@ public class SucursalControlador {
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que muestra todas las sucursales ordenadas por ID.
      */
     public void SCTodas() {
+        vista.tbl_JPQLSC.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Sucursal> registros = em.createQuery("SELECT s FROM Sucursal s ORDER BY s.id ASC", Sucursal.class).getResultList();
+            List<Sucursal> registros = em.createQuery(
+                    "SELECT s FROM Sucursal s ORDER BY s.id ASC", Sucursal.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Sucursal registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Sucursal");
+            for (Sucursal s : registros) {
+                resultado.append(" - ID: ")
+                        .append(s.getId())
+                        .append(" - Nombre: ")
+                        .append(s.getNombre())
+                        .append(" - Ciudad: ")
+                        .append(s.getCiudad())
+                        .append(" - Teléfono: ")
+                        .append(s.getTelefono())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Ciudad", "Teléfono");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que lista únicamente las sucursales activas (`estado = true`).
      */
     public void SCActivas() {
+        vista.tbl_JPQLSC.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Sucursal> registros = em.createQuery("SELECT s FROM Sucursal s ORDER BY s.id ASC", Sucursal.class).getResultList();
+            List<Sucursal> registros = em.createQuery(
+                    "SELECT s FROM Sucursal s WHERE s.estado = true ORDER BY s.id ASC", Sucursal.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Sucursal registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Sucursal");
+            for (Sucursal s : registros) {
+                resultado.append(" - ID: ")
+                        .append(s.getId())
+                        .append(" - Nombre: ")
+                        .append(s.getNombre())
+                        .append(" - Ciudad: ")
+                        .append(s.getCiudad())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "ID", "Nombre", "Ciudad");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL que ordena las sucursales alfabéticamente por ciudad y nombre.
      */
     public void SCPorCiudad() {
+        vista.tbl_JPQLSC.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Sucursal> registros = em.createQuery("SELECT s FROM Sucursal s ORDER BY s.id ASC", Sucursal.class).getResultList();
+            List<Sucursal> registros = em.createQuery(
+                    "SELECT s FROM Sucursal s ORDER BY COALESCE(s.ciudad, '') ASC, COALESCE(s.nombre, '') ASC, s.id ASC",
+                    Sucursal.class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Sucursal registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Sucursal");
+            for (Sucursal s : registros) {
+                resultado.append(" - Ciudad: ")
+                        .append(s.getCiudad())
+                        .append(" - Nombre: ")
+                        .append(s.getNombre())
+                        .append(" - Dirección: ")
+                        .append(s.getDireccion())
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Ciudad", "Nombre", "Dirección");
         }
     }
 
     /**
-     * Ejecuta una consulta JPQL y prepara el resultado para la exposición.
+     * Consulta JPQL con LEFT JOIN que cuenta cuántos empleados pertenecen a cada sucursal.
      */
     public void SCConEmpleados() {
+        vista.tbl_JPQLSC.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Sucursal> registros = em.createQuery("SELECT s FROM Sucursal s ORDER BY s.id ASC", Sucursal.class).getResultList();
+            List<Object[]> registros = em.createQuery(
+                    "SELECT COALESCE(sc.nombre, 'Sin sucursal'), COUNT(e) " +
+                            "FROM Empleado e LEFT JOIN e.sucursal sc " +
+                            "GROUP BY sc.id, sc.nombre " +
+                            "ORDER BY COUNT(e) DESC, COALESCE(sc.nombre, '') ASC",
+                    Object[].class
+            ).getResultList();
+
             StringBuilder resultado = new StringBuilder();
-            for (Sucursal registro : registros) resultado.append(" - ").append(registro).append("\\n");
-            mostrarResultado(resultado.toString(), "Sucursal");
+            for (Object[] fila : registros) {
+                resultado.append(" - Sucursal: ")
+                        .append(fila[0])
+                        .append(" - Empleados: ")
+                        .append(fila[1])
+                        .append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Sucursal", "Empleados");
         }
     }
 }
