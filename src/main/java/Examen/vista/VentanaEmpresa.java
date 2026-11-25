@@ -20,6 +20,7 @@ import javax.swing.table.TableRowSorter;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledDocument;
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Comparator;
@@ -43,7 +44,6 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
     private final BonoDescuentoControlador BDcontrolador;
     private final CotizacionControlador CTcontrolador;
     private final MetodoDeEnvioControlador MEcontrolador;
-
 
     public VentanaEmpresa() {
         this.Pcontrolador = new ProductosControlador(this);
@@ -126,6 +126,7 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
         configurarSorter(tbl_METabla);
 
         configurarCalculoAutomaticoFactura();
+        configurarSeleccionTablas();
     }
 
     private void configurarCalculoAutomaticoFactura() {
@@ -259,8 +260,36 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
     }
 
     private String valorCelda(JTable tabla, int filaModelo, int columna) {
+        if (columna < 0 || columna >= tabla.getModel().getColumnCount()) return "";
         Object val = tabla.getModel().getValueAt(filaModelo, columna);
         return val == null ? "" : val.toString();
+    }
+
+    private void seleccionarComboPorId(JComboBox combo, String idStr) {
+        if (combo == null) return;
+        if (idStr == null || idStr.isBlank()) {
+            combo.setSelectedIndex(-1);
+            return;
+        }
+        String objetivo = idStr.trim();
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            Object item = combo.getItemAt(i);
+            if (item == null) continue;
+            try {
+                Method getId = item.getClass().getMethod("getId");
+                Object idVal = getId.invoke(item);
+                if (idVal != null && objetivo.equals(String.valueOf(idVal))) {
+                    combo.setSelectedIndex(i);
+                    return;
+                }
+            } catch (Exception ignored) {
+                if (objetivo.equals(item.toString().trim())) {
+                    combo.setSelectedIndex(i);
+                    return;
+                }
+            }
+        }
+        combo.setSelectedItem(objetivo);
     }
 
     private void alSeleccionarFila(JTable tabla, IntConsumer accionFilaModelo) {
@@ -326,6 +355,95 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             boolean activo = Boolean.parseBoolean(valorCelda(tbl_MPMetodoDePago, fila, 5));
             cmb_MPEstado.setSelectedItem(activo ? "ACTIVO" : "INACTIVO");
         });
+
+        // EMPLEADO -> 0:ID, 1:Nombre, 2:Apellido, 3:Cédula, 4:Cargo, 5:Salario, 6:Sucursal ID, 7:Estado
+        alSeleccionarFila(tbl_EMTabla, fila -> {
+            txt_EMNombre.setText(valorCelda(tbl_EMTabla, fila, 1));
+            txt_EMApellido.setText(valorCelda(tbl_EMTabla, fila, 2));
+            txt_EMCedula.setText(valorCelda(tbl_EMTabla, fila, 3));
+            txt_EMCargo.setText(valorCelda(tbl_EMTabla, fila, 4));
+            txt_EMSalario.setText(valorCelda(tbl_EMTabla, fila, 5));
+        });
+
+        // DESCUENTOS / BONOS
+        alSeleccionarFila(tbl_BDTabla, fila -> {
+            txt_BDCodigo.setText(valorCelda(tbl_BDTabla, fila, 1));
+            txt_BDDescripcion.setText(valorCelda(tbl_BDTabla, fila, 2));
+            txt_BDPorcentaje.setText(valorCelda(tbl_BDTabla, fila, 3));
+            txt_BDMontoMinimo.setText(valorCelda(tbl_BDTabla, fila, 4));
+            txt_BDFechaVigencia.setText(valorCelda(tbl_BDTabla, fila, 5));
+        });
+
+        // COMPRA -> 0:ID, 1:Número, 2:Fecha, 3:Total, 4:Proveedor ID, 5:Sucursal ID, 6:Estado
+        alSeleccionarFila(tbl_COTabla, fila -> {
+            txt_CONumero.setText(valorCelda(tbl_COTabla, fila, 1));
+            txt_COFecha.setText(valorCelda(tbl_COTabla, fila, 2));
+            txt_COTotal.setText(valorCelda(tbl_COTabla, fila, 3));
+            seleccionarComboPorId(cmb_COProveedor, valorCelda(tbl_COTabla, fila, 4));
+            seleccionarComboPorId(cmb_COSucursal, valorCelda(tbl_COTabla, fila, 5));
+        });
+
+        // COTIZACION -> 0:ID, 1:Número, 2:Fecha, 3:Total, 4:Cliente ID, 5:Validez, 6:Estado
+        alSeleccionarFila(tbl_CTTabla, fila -> {
+            txt_CTNumero.setText(valorCelda(tbl_CTTabla, fila, 1));
+            txt_CTFecha.setText(valorCelda(tbl_CTTabla, fila, 2));
+            txt_CTTotal.setText(valorCelda(tbl_CTTabla, fila, 3));
+            seleccionarComboPorId(cmb_CTCliente, valorCelda(tbl_CTTabla, fila, 4));
+            txt_CTValidez.setText(valorCelda(tbl_CTTabla, fila, 5));
+        });
+
+        // GARANTIA -> 0:ID, 1:Código, 2:Descripción, 3:Meses, 4:Tipo, 5:Producto ID, 6:Estado
+        alSeleccionarFila(tbl_GATabla, fila -> {
+            txt_GACodigo.setText(valorCelda(tbl_GATabla, fila, 1));
+            txt_GADescripcion.setText(valorCelda(tbl_GATabla, fila, 2));
+            txt_GAMeses.setText(valorCelda(tbl_GATabla, fila, 3));
+            txt_GATipo.setText(valorCelda(tbl_GATabla, fila, 4));
+            seleccionarComboPorId(cmb_GAProducto, valorCelda(tbl_GATabla, fila, 5));
+        });
+
+        // METODO DE ENVIO
+        alSeleccionarFila(tbl_METabla, fila -> {
+            txt_MENombre.setText(valorCelda(tbl_METabla, fila, 1));
+            txt_MEDescripcion.setText(valorCelda(tbl_METabla, fila, 2));
+            txt_MECosto.setText(valorCelda(tbl_METabla, fila, 3));
+            txt_METiempoEntrega.setText(valorCelda(tbl_METabla, fila, 4));
+            txt_MEEstado.setText(valorCelda(tbl_METabla, fila, 5));
+        });
+
+        // PROVEEDOR
+        alSeleccionarFila(tbl_PVTabla, fila -> {
+            txt_PVRuc.setText(valorCelda(tbl_PVTabla, fila, 1));
+            txt_PVNombre.setText(valorCelda(tbl_PVTabla, fila, 2));
+            txt_PVTelefono.setText(valorCelda(tbl_PVTabla, fila, 3));
+            txt_PVCorreo.setText(valorCelda(tbl_PVTabla, fila, 4));
+            txt_PVDireccion.setText(valorCelda(tbl_PVTabla, fila, 5));
+        });
+
+        // ROL -> 0:ID, 1:Nombre, 2:Descripción, 3:Nivel Acceso, 4:Permisos, 5:Estado
+        alSeleccionarFila(tbl_RLTabla, fila -> {
+            txt_RLNombre.setText(valorCelda(tbl_RLTabla, fila, 1));
+            txt_RLDescripcion.setText(valorCelda(tbl_RLTabla, fila, 2));
+            txt_RLNivelAcceso.setText(valorCelda(tbl_RLTabla, fila, 3));
+            txt_RLPermisos.setText(valorCelda(tbl_RLTabla, fila, 4));
+            txt_RLEstado.setText(valorCelda(tbl_RLTabla, fila, 5));
+        });
+
+        // SUCURSAL
+        alSeleccionarFila(tbl_SCTabla, fila -> {
+            txt_SCNombre.setText(valorCelda(tbl_SCTabla, fila, 1));
+            txt_SCCiudad.setText(valorCelda(tbl_SCTabla, fila, 2));
+            txt_SCDireccion.setText(valorCelda(tbl_SCTabla, fila, 3));
+            txt_SCTelefono.setText(valorCelda(tbl_SCTabla, fila, 4));
+            txt_SCEstado.setText(valorCelda(tbl_SCTabla, fila, 5));
+        });
+
+        // USUARIO -> 0:ID, 1:Usuario, 2:Email, 3:Rol ID, 4:Empleado ID, 5:Estado
+        alSeleccionarFila(tbl_USTabla, fila -> {
+            txt_USUsername.setText(valorCelda(tbl_USTabla, fila, 1));
+            txt_USEmail.setText(valorCelda(tbl_USTabla, fila, 2));
+            seleccionarComboPorId(cmb_USRol, valorCelda(tbl_USTabla, fila, 3));
+            seleccionarComboPorId(cmb_USEmpleado, valorCelda(tbl_USTabla, fila, 4));
+        });
     }
 
     private void configurarEventos() {
@@ -344,15 +462,9 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             recargarTodo();
         });
         btn_PLimpiar.addActionListener(e -> Pcontrolador.Plimpiar());
-        btn_PTodos.addActionListener(e -> {
-            Pcontrolador.ProductosTotal();
-        });
-        btn_PMayorPrecio.addActionListener(e -> {
-            Pcontrolador.MaximoYMinimoPrecio();
-        });
-        btn_PExistencias.addActionListener(e -> {
-            Pcontrolador.MaximoYMinimoCantidad();
-        });
+        btn_PTodos.addActionListener(e -> Pcontrolador.ProductosTotal());
+        btn_PMayorPrecio.addActionListener(e -> Pcontrolador.MaximoYMinimoPrecio());
+        btn_PExistencias.addActionListener(e -> Pcontrolador.MaximoYMinimoCantidad());
 
         // CATEGORIA
         btn_CGuardar.addActionListener(e -> {
@@ -368,15 +480,9 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             recargarTodo();
         });
         btn_CLimpiar.addActionListener(e -> Ccontrolador.Climpiar());
-        btn_CTodas.addActionListener(e -> {
-            Ccontrolador.CategoriasTotal();
-        });
-        btn_CActivas.addActionListener(e -> {
-            Ccontrolador.CategoriasActivas();
-        });
-        btn_CProductos.addActionListener(e -> {
-            Ccontrolador.CategoriasConProductos();
-        });
+        btn_CTodas.addActionListener(e -> Ccontrolador.CategoriasTotal());
+        btn_CActivas.addActionListener(e -> Ccontrolador.CategoriasActivas());
+        btn_CProductos.addActionListener(e -> Ccontrolador.CategoriasConProductos());
 
         // FACTURA
         btn_FGuardar.addActionListener(e -> {
@@ -392,21 +498,11 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             recargarTodo();
         });
         btn_FLimpiar.addActionListener(e -> Fcontrolador.Flimpiar());
-        btn_FTodas.addActionListener(e -> {
-            Fcontrolador.FacturasTotal();
-        });
-        btn_FTotalVentas.addActionListener(e -> {
-            Fcontrolador.VentasTotal();
-        });
-        btn_FMayorTotal.addActionListener(e -> {
-            Fcontrolador.MaximoYMinimoTotal();
-        });
-        btn_FFechaConsulta.addActionListener(e -> {
-            Fcontrolador.FacturasPorFecha();
-        });
-        btn_FClienteConsulta.addActionListener(e -> {
-            Fcontrolador.FacturasPorCliente();
-        });
+        btn_FTodas.addActionListener(e -> Fcontrolador.FacturasTotal());
+        btn_FTotalVentas.addActionListener(e -> Fcontrolador.VentasTotal());
+        btn_FMayorTotal.addActionListener(e -> Fcontrolador.MaximoYMinimoTotal());
+        btn_FFechaConsulta.addActionListener(e -> Fcontrolador.FacturasPorFecha());
+        btn_FClienteConsulta.addActionListener(e -> Fcontrolador.FacturasPorCliente());
 
         // CLIENTE
         btn_CLGuardar.addActionListener(e -> {
@@ -422,18 +518,10 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             recargarTodo();
         });
         btn_CLLimpiar.addActionListener(e -> CLcontrolador.CLlimpiar());
-        btn_CLTodos.addActionListener(e -> {
-            CLcontrolador.ClientesTotal();
-        });
-        btn_CLFacturaConsulta.addActionListener(e -> {
-            CLcontrolador.ClientesConFactura();
-        });
-        btn_CLNombreConsulta.addActionListener(e -> {
-            CLcontrolador.ClientesPorNombre();
-        });
-        btn_CLApellidoConsulta.addActionListener(e -> {
-            CLcontrolador.ClientesPorApellido();
-        });
+        btn_CLTodos.addActionListener(e -> CLcontrolador.ClientesTotal());
+        btn_CLFacturaConsulta.addActionListener(e -> CLcontrolador.ClientesConFactura());
+        btn_CLNombreConsulta.addActionListener(e -> CLcontrolador.ClientesPorNombre());
+        btn_CLApellidoConsulta.addActionListener(e -> CLcontrolador.ClientesPorApellido());
 
         // MÉTODO DE PAGO
         btn_MPGuardar.addActionListener(e -> {
@@ -449,32 +537,16 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             recargarTodo();
         });
         btn_MPLimpiar.addActionListener(e -> MPcontrolador.MPlimpiar());
-        btn_MPTodos.addActionListener(e -> {
-            MPcontrolador.MetodosPagoTotal();
-        });
-        btn_MPEfectivo.addActionListener(e -> {
-            MPcontrolador.MetodosPagoPorTipo("EFECTIVO");
-        });
-        btn_MPTarjeta.addActionListener(e -> {
-            MPcontrolador.MetodosPagoPorTipo("TARJETA");
-        });
-        btn_MPTransferencia.addActionListener(e -> {
-            MPcontrolador.MetodosPagoPorTipo("TRANSFERENCIA");
-        });
+        btn_MPTodos.addActionListener(e -> MPcontrolador.MetodosPagoTotal());
+        btn_MPEfectivo.addActionListener(e -> MPcontrolador.MetodosPagoPorTipo("EFECTIVO"));
+        btn_MPTarjeta.addActionListener(e -> MPcontrolador.MetodosPagoPorTipo("TARJETA"));
+        btn_MPTransferencia.addActionListener(e -> MPcontrolador.MetodosPagoPorTipo("TRANSFERENCIA"));
 
         // PROVEEDOR
-        btn_PVGuardar.addActionListener(e -> {
-            PVcontrolador.PVguardar();
-        });
-        btn_PVActualizar.addActionListener(e -> {
-            PVcontrolador.PVactualizar();
-        });
-        btn_PVEliminar.addActionListener(e -> {
-            PVcontrolador.PVeliminar();
-        });
-        btn_PVLimpiar.addActionListener(e -> {
-            PVcontrolador.Plimpiar();
-        });
+        btn_PVGuardar.addActionListener(e -> PVcontrolador.PVguardar());
+        btn_PVActualizar.addActionListener(e -> PVcontrolador.PVactualizar());
+        btn_PVEliminar.addActionListener(e -> PVcontrolador.PVeliminar());
+        btn_PVLimpiar.addActionListener(e -> PVcontrolador.Plimpiar());
 
         // COMPRA
         btn_COGuardar.addActionListener(e -> COcontrolador.COguardar());
@@ -538,7 +610,7 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
 
         btn_COTodas.addActionListener(e -> COcontrolador.COTodas());
         btn_CORecibidas.addActionListener(e -> COcontrolador.CORecibidas());
-        btn_COMayorTotal.addActionListener(e -> COcontrolador.COMayorTotal());
+        btn_COMayorTotal.addActionListener(e -> COcontrolador.COMayorYMinimoTotal());
         btn_COPorProveedor.addActionListener(e -> COcontrolador.COPorProveedor());
 
         btn_GATodas.addActionListener(e -> Gcontrolador.GATodas());
@@ -568,7 +640,7 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
 
         btn_BDTodos.addActionListener(e -> BDcontrolador.BDTodos());
         btn_BDActivos.addActionListener(e -> BDcontrolador.BDActivos());
-        btn_BDMayorPorcentaje.addActionListener(e -> BDcontrolador.BDMayorPorcentaje());
+        btn_BDMayorPorcentaje.addActionListener(e -> BDcontrolador.BDMayorYMinimoPorcentaje());
         btn_BDVigentes.addActionListener(e -> BDcontrolador.BDVigentes());
 
         btn_CTTodas.addActionListener(e -> CTcontrolador.CTTodas());
@@ -580,7 +652,6 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
         btn_MEActivos.addActionListener(e -> MEcontrolador.MEActivos());
         btn_MEGratuitos.addActionListener(e -> MEcontrolador.MEGratuitos());
         btn_MEMenorCosto.addActionListener(e -> MEcontrolador.MEMenorCosto());
-
 
         // BUSCADORES
         agregarBuscador(txt_PBuscador, t -> {
@@ -599,8 +670,5 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             if (t.isEmpty()) MPcontrolador.MPlistar();
             else MPcontrolador.MPbuscarYMostrar(t);
         });
-
-        // SELECCIÓN DE FILAS EN TABLAS
-        configurarSeleccionTablas();
     }
 }
