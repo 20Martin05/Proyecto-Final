@@ -21,7 +21,7 @@
         <class>Examen.modelo.inventario.Productos</class>
         <class>Examen.modelo.compras.Proveedor</class>
         <class>Examen.modelo.organizacion.Rol</class>
-        <class>Examen.modelo.organizacion.Surcursal</class>
+        <class>Examen.modelo.organizacion.Sucursal</class>
         <class>Examen.modelo.organizacion.Usuario</class>
 
         <properties>
