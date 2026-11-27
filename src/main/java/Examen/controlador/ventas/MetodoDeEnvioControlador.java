@@ -50,7 +50,7 @@ public class MetodoDeEnvioControlador {
      */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
-                new String[]{"ID", "Nombre", "Descripción", "Estado"}, 0);
+                new String[]{"ID", "Nombre", "Descripción", "Tiempo Entrega", "Estado"}, 0);
     }
 
     /**
@@ -70,6 +70,7 @@ public class MetodoDeEnvioControlador {
                 metodo.getId(),
                 metodo.getNombre(),
                 metodo.getDescripcion(),
+                metodo.getTiempoEntrega(),
                 metodo.getEstado()
         });
     }
@@ -194,7 +195,6 @@ public class MetodoDeEnvioControlador {
     public void MElimpiar() {
         vista.txt_MENombre.setText("");
         vista.txt_MEDescripcion.setText("");
-        vista.txt_MECosto.setText("");
         vista.txt_METiempoEntrega.setText("");
         vista.txt_MEEstado.setText("");
     }
@@ -266,10 +266,17 @@ public class MetodoDeEnvioControlador {
         vista.tbl_JPQLME.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<MetodoDeEnvio> registros = em.createQuery(
-                            "SELECT m FROM MetodoDeEnvio m WHERE LOWER(m.nombre) LIKE :gratis OR LOWER(m.descripcion) LIKE :gratis ORDER BY m.id ASC",
+                            "SELECT m FROM MetodoDeEnvio m WHERE LOWER(m.nombre) LIKE :grat OR LOWER(m.descripcion) LIKE :grat OR LOWER(m.nombre) LIKE :retiro OR LOWER(m.descripcion) LIKE :sinCosto ORDER BY m.id ASC",
                             MetodoDeEnvio.class
-                    ).setParameter("gratis", "%grat%")
+                    ).setParameter("grat", "%grat%")
+                    .setParameter("retiro", "%retiro%")
+                    .setParameter("sinCosto", "%sin costo%")
                     .getResultList();
+
+            if (registros.isEmpty()) {
+                mostrarResultado(" - No se encontraron métodos de envío gratuitos.\n", "ID", "Nombre", "Descripción");
+                return;
+            }
 
             StringBuilder resultado = new StringBuilder();
             for (MetodoDeEnvio m : registros) {
@@ -291,21 +298,25 @@ public class MetodoDeEnvioControlador {
     public void MEMenorCosto() {
         vista.tbl_JPQLME.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<MetodoDeEnvio> registros = em.createQuery(
-                    "SELECT m FROM MetodoDeEnvio m ORDER BY m.nombre ASC, m.id ASC", MetodoDeEnvio.class
-            ).getResultList();
+            List<MetodoDeEnvio> maxList = em.createQuery(
+                    "SELECT m FROM MetodoDeEnvio m ORDER BY COALESCE(m.tiempoEntrega, m.nombre) DESC, m.id ASC", MetodoDeEnvio.class
+            ).setMaxResults(1).getResultList();
+            List<MetodoDeEnvio> minList = em.createQuery(
+                    "SELECT m FROM MetodoDeEnvio m ORDER BY COALESCE(m.tiempoEntrega, m.nombre) ASC, m.id ASC", MetodoDeEnvio.class
+            ).setMaxResults(1).getResultList();
 
             StringBuilder resultado = new StringBuilder();
-            for (MetodoDeEnvio m : registros) {
-                resultado.append(" - ID: ")
-                        .append(m.getId())
-                        .append(" - Nombre: ")
-                        .append(m.getNombre())
-                        .append(" - Descripción: ")
-                        .append(m.getDescripcion())
-                        .append("\n");
+            if (!maxList.isEmpty()) {
+                MetodoDeEnvio max = maxList.get(0);
+                resultado.append(" - Mayor: ").append(max.getNombre())
+                        .append(" - Tiempo: ").append(max.getTiempoEntrega() != null ? max.getTiempoEntrega() : max.getDescripcion()).append("\n");
             }
-            mostrarResultado(resultado.toString(), "ID", "Nombre", "Descripción");
+            if (!minList.isEmpty()) {
+                MetodoDeEnvio min = minList.get(0);
+                resultado.append(" - Mínimo: ").append(min.getNombre())
+                        .append(" - Tiempo: ").append(min.getTiempoEntrega() != null ? min.getTiempoEntrega() : min.getDescripcion()).append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Mayor", "Mínimo", "Tiempo");
         }
     }
 }

@@ -378,14 +378,27 @@ public class FacturaControlador {
     public void MaximoYMinimoTotal() {
         vista.tbl_JPQLFactura.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            Object[] total = em.createQuery(
-                    "SELECT MAX(f.total), MIN(f.total) FROM Factura f", Object[].class
-            ).getSingleResult();
-            String resultado = "Máximo de ventas: " +
-                    total[0] +
-                    "\nMínimo de ventas: " +
-                    total[1];
-            mostrarResultado(resultado, "Máximo de ventas:", "Mínimo de ventas:");
+            List<Factura> maxList = em.createQuery(
+                    "SELECT f FROM Factura f ORDER BY f.total DESC, f.id ASC", Factura.class
+            ).setMaxResults(1).getResultList();
+            List<Factura> minList = em.createQuery(
+                    "SELECT f FROM Factura f ORDER BY f.total ASC, f.id ASC", Factura.class
+            ).setMaxResults(1).getResultList();
+
+            StringBuilder resultado = new StringBuilder();
+            if (!maxList.isEmpty()) {
+                Factura max = maxList.get(0);
+                resultado.append("Máximo de ventas: ").append(max.getNumero())
+                        .append(" (").append(max.getCliente() != null ? max.getCliente().getNombre() : "Sin cliente").append(")")
+                        .append(" - ").append(max.getTotal()).append("\n");
+            }
+            if (!minList.isEmpty()) {
+                Factura min = minList.get(0);
+                resultado.append("Mínimo de ventas: ").append(min.getNumero())
+                        .append(" (").append(min.getCliente() != null ? min.getCliente().getNombre() : "Sin cliente").append(")")
+                        .append(" - ").append(min.getTotal()).append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Máximo de ventas:", "Mínimo de ventas:");
         }
     }
 

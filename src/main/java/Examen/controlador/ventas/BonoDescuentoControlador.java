@@ -287,18 +287,26 @@ public class BonoDescuentoControlador {
     public void BDMayorYMinimoPorcentaje() {
         vista.tbl_JPQLBD.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            Object[] extremos = em.createQuery(
-                    "SELECT MAX(b.porcentaje), MIN(b.porcentaje) FROM BonoDescuento b",
-                    Object[].class
-            ).getSingleResult();
+            List<BonoDescuento> maxList = em.createQuery(
+                    "SELECT b FROM BonoDescuento b ORDER BY b.porcentaje DESC, b.id ASC", BonoDescuento.class
+            ).setMaxResults(1).getResultList();
+            List<BonoDescuento> minList = em.createQuery(
+                    "SELECT b FROM BonoDescuento b ORDER BY b.porcentaje ASC, b.id ASC", BonoDescuento.class
+            ).setMaxResults(1).getResultList();
 
-            String resultado = " - Máximo Porcentaje: " +
-                    extremos[0] +
-                    " - Mínimo Porcentaje: " +
-                    extremos[1] +
-                    "\n";
+            StringBuilder resultado = new StringBuilder();
+            if (!maxList.isEmpty()) {
+                BonoDescuento max = maxList.get(0);
+                resultado.append(" - Máximo Porcentaje: ").append(max.getCodigo())
+                        .append(" - ").append(max.getPorcentaje()).append("%\n");
+            }
+            if (!minList.isEmpty()) {
+                BonoDescuento min = minList.get(0);
+                resultado.append(" - Mínimo Porcentaje: ").append(min.getCodigo())
+                        .append(" - ").append(min.getPorcentaje()).append("%\n");
+            }
 
-            mostrarResultado(resultado, "Máximo Porcentaje", "Mínimo Porcentaje");
+            mostrarResultado(resultado.toString(), "Máximo Porcentaje", "Mínimo Porcentaje");
         }
     }
 

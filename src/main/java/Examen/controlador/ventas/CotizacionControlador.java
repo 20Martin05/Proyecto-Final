@@ -292,9 +292,9 @@ public class CotizacionControlador {
         vista.tbl_JPQLCT.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Cotizacion> registros = em.createQuery(
-                    "SELECT c FROM Cotizacion c WHERE LOWER(TRIM(c.estado)) = LOWER(:estado) ORDER BY c.fecha DESC, c.id DESC",
+                    "SELECT c FROM Cotizacion c WHERE LOWER(TRIM(c.estado)) IN ('aprobada', 'pendiente', 'vigente') ORDER BY c.fecha DESC, c.id DESC",
                     Cotizacion.class
-            ).setParameter("estado", "Vigente").getResultList();
+            ).getResultList();
 
             StringBuilder resultado = new StringBuilder();
             for (Cotizacion c : registros) {
@@ -313,26 +313,33 @@ public class CotizacionControlador {
     }
 
     /**
-     * Consulta JPQL que ordena las cotizaciones de mayor a menor total.
+     * Consulta JPQL que obtiene el total máximo y mínimo registrado entre las cotizaciones.
      */
     public void CTMayorTotal() {
         vista.tbl_JPQLCT.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Cotizacion> registros = em.createQuery(
+            List<Cotizacion> maxList = em.createQuery(
                     "SELECT c FROM Cotizacion c ORDER BY c.total DESC, c.id ASC", Cotizacion.class
-            ).getResultList();
+            ).setMaxResults(1).getResultList();
+            List<Cotizacion> minList = em.createQuery(
+                    "SELECT c FROM Cotizacion c ORDER BY c.total ASC, c.id ASC", Cotizacion.class
+            ).setMaxResults(1).getResultList();
 
             StringBuilder resultado = new StringBuilder();
-            for (Cotizacion c : registros) {
-                resultado.append(" - ID: ")
-                        .append(c.getId())
-                        .append(" - Número: ")
-                        .append(c.getNumero())
-                        .append(" - Total: ")
-                        .append(c.getTotal())
-                        .append("\n");
+            if (!maxList.isEmpty()) {
+                Cotizacion max = maxList.get(0);
+                resultado.append(" - Cotización Máxima: ").append(max.getNumero())
+                        .append(" (").append(max.getCliente() != null ? max.getCliente().getNombre() : "Sin cliente").append(")")
+                        .append(" - Total: ").append(max.getTotal()).append("\n");
             }
-            mostrarResultado(resultado.toString(), "ID", "Número", "Total");
+            if (!minList.isEmpty()) {
+                Cotizacion min = minList.get(0);
+                resultado.append(" - Cotización Mínima: ").append(min.getNumero())
+                        .append(" (").append(min.getCliente() != null ? min.getCliente().getNombre() : "Sin cliente").append(")")
+                        .append(" - Total: ").append(min.getTotal()).append("\n");
+            }
+
+            mostrarResultado(resultado.toString(), "Cotización Máxima", "Cotización Mínima", "Total");
         }
     }
 
