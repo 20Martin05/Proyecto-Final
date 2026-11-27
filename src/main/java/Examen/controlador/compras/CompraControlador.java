@@ -293,9 +293,14 @@ public class CompraControlador {
         vista.tbl_JPQLCO.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Compra> compras = em.createQuery(
-                    "SELECT c FROM Compra c WHERE LOWER(TRIM(c.estado)) = LOWER(:estado) ORDER BY c.fecha DESC, c.id DESC",
+                    "SELECT c FROM Compra c WHERE LOWER(TRIM(c.estado)) IN ('completada', 'recibida') ORDER BY c.fecha DESC, c.id DESC",
                     Compra.class
-            ).setParameter("estado", "Recibida").getResultList();
+            ).getResultList();
+
+            if (compras.isEmpty()) {
+                mostrarResultado(" - No se encontraron compras recibidas.\n", "Número", "Fecha", "Total");
+                return;
+            }
 
             StringBuilder resultado = new StringBuilder();
             for (Compra c : compras) {
@@ -317,19 +322,28 @@ public class CompraControlador {
     public void COMayorYMinimoTotal() {
         vista.tbl_JPQLCO.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            Object[] extremos = em.createQuery(
-                    "SELECT MAX(c.total), MIN(c.total) FROM Compra c",
-                    Object[].class
-            ).getSingleResult();
+            List<Compra> maxList = em.createQuery(
+                    "SELECT c FROM Compra c ORDER BY c.total DESC, c.id ASC", Compra.class
+            ).setMaxResults(1).getResultList();
+            List<Compra> minList = em.createQuery(
+                    "SELECT c FROM Compra c ORDER BY c.total ASC, c.id ASC", Compra.class
+            ).setMaxResults(1).getResultList();
 
             StringBuilder resultado = new StringBuilder();
-            resultado.append(" - Máximo Total: ")
-                    .append(extremos[0])
-                    .append(" - Mínimo Total: ")
-                    .append(extremos[1])
-                    .append("\n");
+            if (!maxList.isEmpty()) {
+                Compra max = maxList.get(0);
+                resultado.append(" - Compra Máxima: ").append(max.getNumero())
+                        .append(" (").append(max.getProveedor() != null ? max.getProveedor().getNombre() : "Sin proveedor").append(")")
+                        .append(" - Total: ").append(max.getTotal()).append("\n");
+            }
+            if (!minList.isEmpty()) {
+                Compra min = minList.get(0);
+                resultado.append(" - Compra Mínima: ").append(min.getNumero())
+                        .append(" (").append(min.getProveedor() != null ? min.getProveedor().getNombre() : "Sin proveedor").append(")")
+                        .append(" - Total: ").append(min.getTotal()).append("\n");
+            }
 
-            mostrarResultado(resultado.toString(), "Máximo Total", "Mínimo Total");
+            mostrarResultado(resultado.toString(), "Compra Máxima", "Compra Mínima", "Total");
         }
     }
 
@@ -337,6 +351,7 @@ public class CompraControlador {
      * Consulta JPQL que agrupa compras por proveedor con conteo y suma total ordenados de mayor a menor.
      */
     public void COPorProveedor() {
+        vista.tbl_JPQLCO.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Object[]> compras = em.createQuery("SELECT c.proveedor.nombre, COUNT(c), SUM(c.total) FROM Compra c GROUP BY c.proveedor.nombre ORDER BY SUM(c.total) DESC", Object[].class).getResultList();
             StringBuilder resultado = new StringBuilder();
