@@ -402,12 +402,12 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
         });
 
         // METODO DE ENVIO
+        // METODO DE ENVIO -> 0:ID, 1:Nombre, 2:Descripción, 3:Tiempo Entrega, 4:Estado
         alSeleccionarFila(tbl_METabla, fila -> {
             txt_MENombre.setText(valorCelda(tbl_METabla, fila, 1));
             txt_MEDescripcion.setText(valorCelda(tbl_METabla, fila, 2));
-            txt_MECosto.setText(valorCelda(tbl_METabla, fila, 3));
-            txt_METiempoEntrega.setText(valorCelda(tbl_METabla, fila, 4));
-            txt_MEEstado.setText(valorCelda(tbl_METabla, fila, 5));
+            txt_METiempoEntrega.setText(valorCelda(tbl_METabla, fila, 3));
+            txt_MEEstado.setText(valorCelda(tbl_METabla, fila, 4));
         });
 
         // PROVEEDOR
@@ -438,11 +438,13 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
         });
 
         // USUARIO -> 0:ID, 1:Usuario, 2:Email, 3:Rol ID, 4:Empleado ID, 5:Estado
+        // USUARIO -> 0:ID, 1:Usuario, 2:Contraseña, 3:Email, 4:Rol ID, 5:Empleado ID, 6:Estado
         alSeleccionarFila(tbl_USTabla, fila -> {
             txt_USUsername.setText(valorCelda(tbl_USTabla, fila, 1));
-            txt_USEmail.setText(valorCelda(tbl_USTabla, fila, 2));
-            seleccionarComboPorId(cmb_USRol, valorCelda(tbl_USTabla, fila, 3));
-            seleccionarComboPorId(cmb_USEmpleado, valorCelda(tbl_USTabla, fila, 4));
+            txt_USPassword.setText(valorCelda(tbl_USTabla, fila, 2));
+            txt_USEmail.setText(valorCelda(tbl_USTabla, fila, 3));
+            seleccionarComboPorId(cmb_USRol, valorCelda(tbl_USTabla, fila, 4));
+            seleccionarComboPorId(cmb_USEmpleado, valorCelda(tbl_USTabla, fila, 5));
         });
     }
 
