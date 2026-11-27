@@ -270,15 +270,25 @@ public class ProductosControlador {
      */
     public void MaximoYMinimoPrecio() {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            Object[] precio = em.createQuery(
-                    "SELECT MAX(p.precio), MIN(p.precio) FROM Productos p",
-                    Object[].class
-            ).getSingleResult();
-            String resultado = "Máximo de precio: " +
-                    precio[0] +
-                    "\nMínimo de precio: " +
-                    precio[1];
-            mostrarResultado(resultado, "Máximo de precio:", "Mínimo de precio:");
+            List<Productos> maxList = em.createQuery(
+                    "SELECT p FROM Productos p ORDER BY p.precio DESC, p.id ASC", Productos.class
+            ).setMaxResults(1).getResultList();
+            List<Productos> minList = em.createQuery(
+                    "SELECT p FROM Productos p ORDER BY p.precio ASC, p.id ASC", Productos.class
+            ).setMaxResults(1).getResultList();
+
+            StringBuilder resultado = new StringBuilder();
+            if (!maxList.isEmpty()) {
+                Productos max = maxList.get(0);
+                resultado.append("Máximo de precio: ").append(max.getNombre())
+                        .append(" - $").append(max.getPrecio()).append("\n");
+            }
+            if (!minList.isEmpty()) {
+                Productos min = minList.get(0);
+                resultado.append("Mínimo de precio: ").append(min.getNombre())
+                        .append(" - $").append(min.getPrecio()).append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Máximo de precio:", "Mínimo de precio:");
         }
     }
 
@@ -287,15 +297,25 @@ public class ProductosControlador {
      */
     public void MaximoYMinimoCantidad() {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            Object[] cantidad = em.createQuery(
-                    "SELECT MAX(p.cantidad), MIN(p.cantidad) FROM Productos p",
-                    Object[].class
-            ).getSingleResult();
-            String resultado = "Máxima cantidad: " +
-                    cantidad[0] +
-                    "\nMínima cantidad: " +
-                    cantidad[1];
-            mostrarResultado(resultado, "Máxima cantidad:", "Mínima cantidad:");
+            List<Productos> maxList = em.createQuery(
+                    "SELECT p FROM Productos p ORDER BY p.cantidad DESC, p.id ASC", Productos.class
+            ).setMaxResults(1).getResultList();
+            List<Productos> minList = em.createQuery(
+                    "SELECT p FROM Productos p ORDER BY p.cantidad ASC, p.id ASC", Productos.class
+            ).setMaxResults(1).getResultList();
+
+            StringBuilder resultado = new StringBuilder();
+            if (!maxList.isEmpty()) {
+                Productos max = maxList.get(0);
+                resultado.append("Máxima cantidad: ").append(max.getNombre())
+                        .append(" - ").append(max.getCantidad()).append("\n");
+            }
+            if (!minList.isEmpty()) {
+                Productos min = minList.get(0);
+                resultado.append("Mínima cantidad: ").append(min.getNombre())
+                        .append(" - ").append(min.getCantidad()).append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Máxima cantidad:", "Mínima cantidad:");
         }
     }
 

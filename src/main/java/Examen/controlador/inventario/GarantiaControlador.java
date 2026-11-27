@@ -345,19 +345,27 @@ public class GarantiaControlador {
     public void GAMayorCobertura() {
         vista.tbl_JPQLGA.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Garantia> lista = em.createQuery(
-                    "SELECT g FROM Garantia g ORDER BY g.mesesCobertura DESC", Garantia.class
-            ).getResultList();
+            List<Garantia> maxList = em.createQuery(
+                    "SELECT g FROM Garantia g ORDER BY g.mesesCobertura DESC, g.id ASC", Garantia.class
+            ).setMaxResults(1).getResultList();
+            List<Garantia> minList = em.createQuery(
+                    "SELECT g FROM Garantia g ORDER BY g.mesesCobertura ASC, g.id ASC", Garantia.class
+            ).setMaxResults(1).getResultList();
 
             StringBuilder resultado = new StringBuilder();
-            for (Garantia g : lista) {
-                resultado.append(" - Código: ")
-                        .append(g.getCodigo())
-                        .append(" - Cobertura: ")
-                        .append(g.getMesesCobertura())
-                        .append(" meses\n");
+            if (!maxList.isEmpty()) {
+                Garantia max = maxList.get(0);
+                resultado.append(" - Mayor Cobertura: ").append(max.getCodigo())
+                        .append(" (").append(max.getTipo()).append(")")
+                        .append(" - Cobertura: ").append(max.getMesesCobertura()).append(" meses\n");
             }
-            mostrarResultado(resultado.toString(), "Código", "Cobertura");
+            if (!minList.isEmpty()) {
+                Garantia min = minList.get(0);
+                resultado.append(" - Mínima Cobertura: ").append(min.getCodigo())
+                        .append(" (").append(min.getTipo()).append(")")
+                        .append(" - Cobertura: ").append(min.getMesesCobertura()).append(" meses\n");
+            }
+            mostrarResultado(resultado.toString(), "Mayor Cobertura", "Mínima Cobertura", "Cobertura");
         }
     }
 }
