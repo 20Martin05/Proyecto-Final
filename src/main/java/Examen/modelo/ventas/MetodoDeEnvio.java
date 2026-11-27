@@ -24,6 +24,9 @@ public class MetodoDeEnvio {
     @Column(length = 50)
     private String descripcion;
 
+    @Column(name = "tiempo_entrega", length = 30)
+    private String tiempoEntrega;
+
     @Column(nullable = false)
     private Boolean estado = true;
 
