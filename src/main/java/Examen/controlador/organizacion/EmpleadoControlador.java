@@ -360,22 +360,29 @@ public class EmpleadoControlador {
     public void EMMayorSalario() {
         vista.tbl_JPQLEM.setEnabled(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
-            List<Empleado> registros = em.createQuery(
+            List<Empleado> maxList = em.createQuery(
                     "SELECT e FROM Empleado e ORDER BY COALESCE(e.salario, 0) DESC, e.id ASC",
                     Empleado.class
-            ).getResultList();
+            ).setMaxResults(1).getResultList();
+            List<Empleado> minList = em.createQuery(
+                    "SELECT e FROM Empleado e ORDER BY COALESCE(e.salario, 0) ASC, e.id ASC",
+                    Empleado.class
+            ).setMaxResults(1).getResultList();
 
             StringBuilder resultado = new StringBuilder();
-            for (Empleado e : registros) {
-                resultado.append(" - Nombre: ")
-                        .append(e.getNombre())
-                        .append(" - Cargo: ")
-                        .append(e.getCargo())
-                        .append(" - Salario: ")
-                        .append(e.getSalario())
-                        .append("\n");
+            if (!maxList.isEmpty()) {
+                Empleado max = maxList.get(0);
+                resultado.append(" - Mayor Salario: ").append(max.getNombre()).append(" ").append(max.getApellido())
+                        .append(" (").append(max.getCargo()).append(")")
+                        .append(" - Salario: ").append(max.getSalario()).append("\n");
             }
-            mostrarResultado(resultado.toString(), "Nombre", "Cargo", "Salario");
+            if (!minList.isEmpty()) {
+                Empleado min = minList.get(0);
+                resultado.append(" - Mínimo Salario: ").append(min.getNombre()).append(" ").append(min.getApellido())
+                        .append(" (").append(min.getCargo()).append(")")
+                        .append(" - Salario: ").append(min.getSalario()).append("\n");
+            }
+            mostrarResultado(resultado.toString(), "Mayor Salario", "Mínimo Salario", "Salario");
         }
     }
 }

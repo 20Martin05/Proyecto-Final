@@ -51,7 +51,7 @@ public class UsuarioControlador {
      */
     private DefaultTableModel crearModelo() {
         return new DefaultTableModel(
-                new String[]{"ID", "Usuario", "Email", "Rol ID", "Empleado ID", "Estado"}, 0);
+                new String[]{"ID", "Usuario", "Contraseña", "Email", "Rol ID", "Empleado ID", "Estado"}, 0);
     }
 
     /**
@@ -70,6 +70,7 @@ public class UsuarioControlador {
         modelo.addRow(new Object[]{
                 usuario.getId(),
                 usuario.getUsername(),
+                usuario.getPassword(),
                 usuario.getEmail(),
                 usuario.getRol() == null ? null : usuario.getRol().getId(),
                 usuario.getEmpleado() == null ? null : usuario.getEmpleado().getId(),
