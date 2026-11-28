@@ -107,8 +107,6 @@ src/main/
      │   ├── inventario/
      │   ├── organizacion/
      │   └── ventas/
-     └── uml/
-         └── Empresa_ Corporacion Favorita.vpp   # Modelo UML en Visual Paradigm
 ```
 
 ---
