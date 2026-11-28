@@ -154,15 +154,6 @@ src/main/
 ### Diagrama de Clases
 ![Diagrama de Clases](src/main/resources/images/Diagrama%20de%20Clases.png)
 
-### Capturas de Pestañas
-| Pestaña | Captura |
-|---|---|
-| **Clientes** | ![Pestaña Clientes](src/main/resources/images/pestañas/Pestaña%20Clientes.png) |
-| **Categorías** | ![Pestaña Categorías](src/main/resources/images/pestañas/Pestaña%20Categorías%20.png) |
-| **Productos** | ![Pestaña Productos](src/main/resources/images/pestañas/Pestaña%20Productos.png) |
-| **Factura** | ![Pestaña Factura](src/main/resources/images/pestañas/Pestaña%20Factura.png) |
-| **Método de Pago** | ![Pestaña Método de Pago](src/main/resources/images/pestañas/Pestaña%20Metodo%20De%20Pago.png) |
-
 ---
 
 ## 🚀 Instrucciones de Instalación y Ejecución
