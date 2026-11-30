@@ -401,7 +401,6 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             seleccionarComboPorId(cmb_GAProducto, valorCelda(tbl_GATabla, fila, 5));
         });
 
-        // METODO DE ENVIO
         // METODO DE ENVIO -> 0:ID, 1:Nombre, 2:Descripción, 3:Tiempo Entrega, 4:Estado
         alSeleccionarFila(tbl_METabla, fila -> {
             txt_MENombre.setText(valorCelda(tbl_METabla, fila, 1));
@@ -437,7 +436,6 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             txt_SCEstado.setText(valorCelda(tbl_SCTabla, fila, 5));
         });
 
-        // USUARIO -> 0:ID, 1:Usuario, 2:Email, 3:Rol ID, 4:Empleado ID, 5:Estado
         // USUARIO -> 0:ID, 1:Usuario, 2:Contraseña, 3:Email, 4:Rol ID, 5:Empleado ID, 6:Estado
         alSeleccionarFila(tbl_USTabla, fila -> {
             txt_USUsername.setText(valorCelda(tbl_USTabla, fila, 1));
