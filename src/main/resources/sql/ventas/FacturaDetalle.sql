@@ -19,8 +19,8 @@ CREATE INDEX idx_detalle_factura ON factura_detalle (factura_id);
 
 SELECT setval(
                pg_get_serial_sequence('factura_detalle', 'id'),
-               (SELECT MAX(id) FROM factura_detalle),
-               true
+               COALESCE((SELECT MAX(id) FROM factura_detalle), 1),
+               (SELECT COUNT(*) > 0 FROM factura_detalle)
        );
 
 SELECT *

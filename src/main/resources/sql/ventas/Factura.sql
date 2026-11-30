@@ -19,8 +19,8 @@ CREATE TABLE facturas
 
 SELECT setval(
                pg_get_serial_sequence('facturas', 'id'),
-               (SELECT MAX(id) FROM facturas),
-               true
+               COALESCE((SELECT MAX(id) FROM facturas), 1),
+               (SELECT COUNT(*) > 0 FROM facturas)
        );
 
 SELECT *
