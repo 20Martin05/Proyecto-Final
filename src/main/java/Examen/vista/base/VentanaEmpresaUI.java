@@ -42,6 +42,7 @@ public class VentanaEmpresaUI extends JFrame {
     // Componentes de FACTURA
     public JComboBox cmb_FProducto;
     public JComboBox cmb_FCliente;
+    public JComboBox cmb_FMetodoPago;
     public JTextField txt_FNumero;
     public JTextField txt_FFecha;
     public JTextField txt_FSubTotal;
@@ -490,6 +491,11 @@ public class VentanaEmpresaUI extends JFrame {
             panel4.add(cmb_FProducto, new GridConstraints(1, 1, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
             txt_FNumero = new JTextField();
             panel4.add(txt_FNumero, new GridConstraints(2, 1, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
+            final JLabel labelMetodoPagoFactura = new JLabel();
+            labelMetodoPagoFactura.setText("Método de pago");
+            panel4.add(labelMetodoPagoFactura, new GridConstraints(2, 2, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+            cmb_FMetodoPago = new JComboBox();
+            panel4.add(cmb_FMetodoPago, new GridConstraints(2, 3, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
             final JLabel label19 = new JLabel();
             label19.setText("Numero");
             panel4.add(label19, new GridConstraints(2, 0, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
@@ -1139,7 +1145,7 @@ public class VentanaEmpresaUI extends JFrame {
             panel13.add(btn_RLLimpiar, new GridConstraints(4, 3, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
             final JPanel panel14 = new JPanel();
             panel14.setLayout(new GridLayoutManager(7, 5, new Insets(0, 0, 0, 0), -1, -1));
-            tabbedPane1.addTab("Surcursal", panel14);
+            tabbedPane1.addTab("Sucursal", panel14);
             final JLabel label79 = new JLabel();
             label79.setText("Nombre");
             panel14.add(label79, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
@@ -1516,6 +1522,12 @@ public class VentanaEmpresaUI extends JFrame {
         panel4.add(label19, new GridConstraints(2, 0, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         txt_FNumero = new JTextField();
         panel4.add(txt_FNumero, new GridConstraints(2, 1, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
+
+        final JLabel labelMetodoPagoFactura = new JLabel();
+        labelMetodoPagoFactura.setText("Método de pago");
+        panel4.add(labelMetodoPagoFactura, new GridConstraints(2, 2, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
+        cmb_FMetodoPago = new JComboBox();
+        panel4.add(cmb_FMetodoPago, new GridConstraints(2, 3, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
 
         final JLabel label16 = new JLabel();
         label16.setText("Fecha");

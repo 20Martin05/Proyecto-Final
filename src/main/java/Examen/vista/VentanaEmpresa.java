@@ -62,7 +62,7 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
         this.CTcontrolador = new CotizacionControlador(this);
         this.MEcontrolador = new MetodoDeEnvioControlador(this);
 
-        setTitle("Gestión de Productos - Corporación Favorita");
+        setTitle("Gestión Empresarial - Corporación Favorita");
         setContentPane(PanelPrincipal);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         pack();
@@ -199,20 +199,11 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
     }
 
     private void cargarCombos() {
-        String[] cats = {"LÁCTEOS", "CARNES", "FRUTAS", "VERDURAS", "GRANOS", "PANADERÍA", "BEBIDAS", "ENLATADOS", "SNACKS"};
         String[] pagos = {"", "EFECTIVO", "TARJETA", "TRANSFERENCIA"};
         String[] estados = {"ACTIVO", "INACTIVO"};
-        String[] ests = {"DISPONIBLE", "AGOTADO"};
-        cmb_CNombre.removeAllItems();
-        cmb_PCategoria.removeAllItems();
-        for (String c : cats) {
-            cmb_CNombre.addItem(c);
-            cmb_PCategoria.addItem(c);
-        }
-
         cmb_CEstado.removeAllItems();
-        for (String est : ests) {
-            cmb_CEstado.addItem(est);
+        for (String estado : estados) {
+            cmb_CEstado.addItem(estado);
         }
 
         cmb_MPPago.removeAllItems();
@@ -317,7 +308,7 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             cmb_CNombre.setSelectedItem(valorCelda(tbl_CCategorias, fila, 1));
             txt_CDescripcion.setText(valorCelda(tbl_CCategorias, fila, 2));
             boolean activo = Boolean.parseBoolean(valorCelda(tbl_CCategorias, fila, 3));
-            cmb_CEstado.setSelectedItem(activo ? "DISPONIBLE" : "AGOTADO");
+            cmb_CEstado.setSelectedItem(activo ? "ACTIVO" : "INACTIVO");
         });
 
         // PRODUCTOS -> 0:ID, 1:Categoria ID, 2:Nombre, 3:Precio, 4:Cantidad
@@ -328,12 +319,11 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
 
             String catIdStr = valorCelda(tbl_PProductos, fila, 1);
             if (!catIdStr.isEmpty()) {
-                try {
-                    int idx = Integer.parseInt(catIdStr) - 1;
-                    if (idx >= 0 && idx < cmb_PCategoria.getItemCount()) {
-                        cmb_PCategoria.setSelectedIndex(idx);
+                for (int i = 0; i < tbl_CCategorias.getRowCount(); i++) {
+                    if (catIdStr.equals(valorCelda(tbl_CCategorias, i, 0))) {
+                        cmb_PCategoria.setSelectedItem(valorCelda(tbl_CCategorias, i, 1));
+                        break;
                     }
-                } catch (NumberFormatException ignored) {
                 }
             }
         });
@@ -346,6 +336,7 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             txt_FSubTotal.setText(valorCelda(tbl_FFacturas, fila, 5));
             txt_FImpuesto.setText(valorCelda(tbl_FFacturas, fila, 6));
             txt_FTotal.setText(valorCelda(tbl_FFacturas, fila, 7));
+            Fcontrolador.Fcargar();
         });
 
         // MÉTODO DE PAGO -> 0:ID, 1:Factura ID, 2:Cliente ID, 3:Pago, 4:Descripción, 5:Estado
