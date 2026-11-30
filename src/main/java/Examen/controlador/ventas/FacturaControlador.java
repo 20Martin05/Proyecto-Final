@@ -4,6 +4,7 @@ import Examen.modelo.inventario.Productos;
 import Examen.modelo.ventas.Cliente;
 import Examen.modelo.ventas.Factura;
 import Examen.modelo.ventas.FacturaDetalle;
+import Examen.modelo.ventas.MetodoDePago;
 import Examen.util.ConexionJPA;
 import Examen.vista.VentanaEmpresa;
 import jakarta.persistence.EntityManager;
@@ -12,6 +13,7 @@ import jakarta.persistence.EntityTransaction;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -89,6 +91,14 @@ public class FacturaControlador {
                     vista.cmb_FProducto.addItem(p.getNombre());
                 }
             }
+            if (vista.cmb_FMetodoPago != null) {
+                vista.cmb_FMetodoPago.removeAllItems();
+                for (MetodoDePago metodo : em.createQuery(
+                        "SELECT m FROM MetodoDePago m WHERE m.estado = true ORDER BY m.id", MetodoDePago.class
+                ).getResultList()) {
+                    vista.cmb_FMetodoPago.addItem(metodo);
+                }
+            }
         }
     }
 
@@ -120,12 +130,18 @@ public class FacturaControlador {
      * Crea y guarda una nueva factura con sus datos de cabecera dentro de una transacción.
      */
     public void Fguardar() {
+        Integer cantidad = solicitarCantidad();
+        if (cantidad == null) return;
         EntityManager em = ConexionJPA.crearEntityManager();
         EntityTransaction tx = em.getTransaction();
         try {
             tx.begin();
             Factura f = new Factura();
             leerCabecera(em, f);
+            Productos producto = productoSeleccionado(em);
+            descontarStock(producto, cantidad);
+            f.agregarDetalle(crearDetalle(f, producto, cantidad));
+            calcularImportes(f, producto, cantidad);
             em.persist(f);
 
             tx.commit();
@@ -145,6 +161,8 @@ public class FacturaControlador {
     public void Factualizar() {
         int id = idSeleccionado();
         if (id == -1) return;
+        Integer cantidad = solicitarCantidad();
+        if (cantidad == null) return;
 
         EntityManager em = ConexionJPA.crearEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -153,10 +171,15 @@ public class FacturaControlador {
             Factura f = em.find(Factura.class, id);
             if (f == null) throw new IllegalStateException("La factura ya no existe");
 
-            FacturaDetalle detalle = f.getDetalles().isEmpty() ? null : f.getDetalles().get(0);
-            if (detalle != null) {
+            for (FacturaDetalle detalle : List.copyOf(f.getDetalles())) {
                 devolverStock(detalle.getProductos(), detalle.getCantidad());
+                f.removerDetalle(detalle);
             }
+            leerCabecera(em, f);
+            Productos producto = productoSeleccionado(em);
+            descontarStock(producto, cantidad);
+            f.agregarDetalle(crearDetalle(f, producto, cantidad));
+            calcularImportes(f, producto, cantidad);
 
             tx.commit();
             JOptionPane.showMessageDialog(vista, "Factura actualizada con éxito");
@@ -230,6 +253,22 @@ public class FacturaControlador {
 
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             Factura f = em.find(Factura.class, ((Number) vista.tbl_FFacturas.getValueAt(fila, 0)).intValue());
+            if (f != null && f.getMetodoPago() != null) {
+                MetodoDePago metodoFactura = f.getMetodoPago();
+                boolean encontrado = false;
+                for (int i = 0; i < vista.cmb_FMetodoPago.getItemCount(); i++) {
+                    MetodoDePago metodoCombo = (MetodoDePago) vista.cmb_FMetodoPago.getItemAt(i);
+                    if (metodoCombo.getId().equals(metodoFactura.getId())) {
+                        vista.cmb_FMetodoPago.setSelectedIndex(i);
+                        encontrado = true;
+                        break;
+                    }
+                }
+                if (!encontrado) {
+                    vista.cmb_FMetodoPago.addItem(metodoFactura);
+                    vista.cmb_FMetodoPago.setSelectedItem(metodoFactura);
+                }
+            }
             if (f != null && !f.getDetalles().isEmpty()) {
                 FacturaDetalle d = f.getDetalles().get(0);
                 if (d.getProductos() != null) {
@@ -251,15 +290,38 @@ public class FacturaControlador {
         return linea;
     }
 
+    private Integer solicitarCantidad() {
+        String entrada = JOptionPane.showInputDialog(vista, "Cantidad del producto:", "1");
+        if (entrada == null) return null;
+        try {
+            int cantidad = Integer.parseInt(entrada.trim());
+            if (cantidad <= 0) throw new NumberFormatException();
+            return cantidad;
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(vista, "La cantidad debe ser un entero mayor que cero.");
+            return null;
+        }
+    }
+
+    private void calcularImportes(Factura factura, Productos producto, int cantidad) {
+        BigDecimal subtotal = BigDecimal.valueOf(producto.getPrecio())
+                .multiply(BigDecimal.valueOf(cantidad)).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal impuesto = subtotal.multiply(new BigDecimal("0.15")).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal total = subtotal.add(impuesto).setScale(2, RoundingMode.HALF_UP);
+        factura.setSubtotal(subtotal);
+        factura.setImpuesto(impuesto);
+        factura.setTotal(total);
+        vista.txt_FSubTotal.setText(subtotal.toPlainString());
+        vista.txt_FImpuesto.setText(impuesto.toPlainString());
+        vista.txt_FTotal.setText(total.toPlainString());
+    }
+
     /**
      * Lee los campos de cabecera de la vista, valida el cliente y los asigna a la factura.
      */
     private void leerCabecera(EntityManager em, Factura f) {
         f.setNumero(vista.txt_FNumero.getText().trim());
         f.setFecha(LocalDate.parse(vista.txt_FFecha.getText().trim()));
-        f.setSubtotal(new BigDecimal(vista.txt_FSubTotal.getText().trim()));
-        f.setImpuesto(new BigDecimal(vista.txt_FImpuesto.getText().trim()));
-        f.setTotal(new BigDecimal(vista.txt_FTotal.getText().trim()));
 
         Object clienteSel = vista.cmb_FCliente.getSelectedItem();
         if (clienteSel == null) throw new IllegalStateException("Selecciona un cliente");
@@ -268,6 +330,14 @@ public class FacturaControlador {
                 .getResultStream().findFirst()
                 .orElseThrow(() -> new IllegalStateException("Cliente no encontrado"));
         f.setCliente(c);
+
+        Object metodoSeleccionado = vista.cmb_FMetodoPago.getSelectedItem();
+        if (!(metodoSeleccionado instanceof MetodoDePago metodoCombo)) {
+            throw new IllegalStateException("Selecciona un método de pago activo.");
+        }
+        MetodoDePago metodoPago = em.find(MetodoDePago.class, metodoCombo.getId());
+        if (metodoPago == null) throw new IllegalStateException("El método de pago ya no existe.");
+        f.setMetodoPago(metodoPago);
     }
 
     /**
@@ -286,6 +356,7 @@ public class FacturaControlador {
      * Verifica disponibilidad y resta la cantidad vendida del stock del producto.
      */
     private void descontarStock(Productos p, int cantidad) {
+        if (cantidad <= 0) throw new IllegalArgumentException("La cantidad debe ser mayor que cero.");
         if (p.getCantidad() < cantidad) {
             throw new IllegalStateException("Stock insuficiente de " + p.getNombre()
                     + " (disponible: " + p.getCantidad() + ")");
