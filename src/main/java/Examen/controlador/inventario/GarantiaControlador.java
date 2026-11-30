@@ -144,8 +144,7 @@ public class GarantiaControlador {
 
             Productos prod = em.find(Productos.class, idProd);
             if (prod == null) {
-                JOptionPane.showMessageDialog(vista, "El producto con ID " + idProd + " no existe.");
-                return;
+                throw new IllegalStateException("El producto con ID " + idProd + " no existe.");
             }
 
             Garantia nueva = new Garantia();

@@ -120,8 +120,17 @@ public class EmpleadoControlador {
      * Verifica que ningún campo obligatorio del formulario de empleado esté vacío.
      */
     private boolean camposValidos(String nombre, String apellido, String cedula, String cargo, String salario, String sucursalId) {
-        if (nombre.isBlank() || apellido.isBlank() || cedula.isBlank() || cargo.isBlank() || salario.isBlank() || sucursalId.isBlank()) {
-            JOptionPane.showMessageDialog(vista, "Nombre, Apellido, Cédula, Cargo, Salario y Sucursal son obligatorios.");
+        if (nombre.isBlank() || apellido.isBlank() || cedula.isBlank() || cargo.isBlank() || salario.isBlank()) {
+            JOptionPane.showMessageDialog(vista, "Nombre, apellido, cédula, cargo y salario son obligatorios.");
+            return false;
+        }
+        try {
+            if (new BigDecimal(salario).signum() < 0) {
+                JOptionPane.showMessageDialog(vista, "El salario no puede ser negativo.");
+                return false;
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(vista, "Ingresa un salario válido.");
             return false;
         }
         return true;
@@ -143,12 +152,10 @@ public class EmpleadoControlador {
         EntityTransaction tx = em.getTransaction();
         try {
             BigDecimal salario = new BigDecimal(salarioStr);
-            int idSuc = Integer.parseInt(sucursalIdStr);
-
-            Sucursal suc = em.find(Sucursal.class, idSuc);
-            if (suc == null) {
-                JOptionPane.showMessageDialog(vista, "La sucursal con ID " + idSuc + " no existe.");
-                return;
+            Integer idSuc = sucursalIdStr.isBlank() ? null : Integer.valueOf(sucursalIdStr);
+            Sucursal suc = idSuc == null ? null : em.find(Sucursal.class, idSuc);
+            if (idSuc != null && suc == null) {
+                throw new IllegalStateException("La sucursal con ID " + idSuc + " no existe.");
             }
 
             Empleado nuevo = new Empleado();
@@ -193,16 +200,15 @@ public class EmpleadoControlador {
         EntityTransaction tx = em.getTransaction();
         try {
             BigDecimal salario = new BigDecimal(salarioStr);
-            int idSuc = Integer.parseInt(sucursalIdStr);
+            Integer idSuc = sucursalIdStr.isBlank() ? null : Integer.valueOf(sucursalIdStr);
 
             tx.begin();
             Empleado emp = em.find(Empleado.class, id);
             if (emp == null) throw new IllegalStateException("El empleado ya no existe");
 
-            Sucursal suc = em.find(Sucursal.class, idSuc);
-            if (suc == null) {
-                JOptionPane.showMessageDialog(vista, "La sucursal con ID " + idSuc + " no existe.");
-                return;
+            Sucursal suc = idSuc == null ? null : em.find(Sucursal.class, idSuc);
+            if (idSuc != null && suc == null) {
+                throw new IllegalStateException("La sucursal con ID " + idSuc + " no existe.");
             }
 
             emp.setNombre(capitalizar(nombre));

@@ -96,8 +96,8 @@ public class UsuarioControlador {
      * Valida que usuario, contraseña, correo, rol y empleado estén completos.
      */
     private boolean camposValidos(String username, String password, String email, String rolId, String empleadoId) {
-        if (username.isBlank() || password.isBlank() || email.isBlank() || rolId.isBlank() || empleadoId.isBlank()) {
-            JOptionPane.showMessageDialog(vista, "Usuario, Contraseña, Email, Rol y Empleado son obligatorios.");
+        if (username.isBlank() || password.isBlank() || email.isBlank() || rolId.isBlank()) {
+            JOptionPane.showMessageDialog(vista, "Usuario, contraseña, correo y rol son obligatorios.");
             return false;
         }
         return true;
@@ -150,17 +150,15 @@ public class UsuarioControlador {
         EntityTransaction tx = em.getTransaction();
         try {
             int rolId = Integer.parseInt(rolIdStr);
-            int empId = Integer.parseInt(empIdStr);
+            Integer empId = empIdStr.isBlank() ? null : Integer.valueOf(empIdStr);
 
             Rol rol = em.find(Rol.class, rolId);
             if (rol == null) {
-                JOptionPane.showMessageDialog(vista, "El rol con ID " + rolId + " no existe.");
-                return;
+                throw new IllegalStateException("El rol con ID " + rolId + " no existe.");
             }
-            Empleado emp = em.find(Empleado.class, empId);
-            if (emp == null) {
-                JOptionPane.showMessageDialog(vista, "El empleado con ID " + empId + " no existe.");
-                return;
+            Empleado emp = empId == null ? null : em.find(Empleado.class, empId);
+            if (empId != null && emp == null) {
+                throw new IllegalStateException("El empleado con ID " + empId + " no existe.");
             }
 
             Usuario nuevo = new Usuario();
@@ -203,7 +201,7 @@ public class UsuarioControlador {
         EntityTransaction tx = em.getTransaction();
         try {
             int rolId = Integer.parseInt(rolIdStr);
-            int empId = Integer.parseInt(empIdStr);
+            Integer empId = empIdStr.isBlank() ? null : Integer.valueOf(empIdStr);
 
             tx.begin();
             Usuario usuario = em.find(Usuario.class, id);
@@ -211,13 +209,11 @@ public class UsuarioControlador {
 
             Rol rol = em.find(Rol.class, rolId);
             if (rol == null) {
-                JOptionPane.showMessageDialog(vista, "El rol con ID " + rolId + " no existe.");
-                return;
+                throw new IllegalStateException("El rol con ID " + rolId + " no existe.");
             }
-            Empleado emp = em.find(Empleado.class, empId);
-            if (emp == null) {
-                JOptionPane.showMessageDialog(vista, "El empleado con ID " + empId + " no existe.");
-                return;
+            Empleado emp = empId == null ? null : em.find(Empleado.class, empId);
+            if (empId != null && emp == null) {
+                throw new IllegalStateException("El empleado con ID " + empId + " no existe.");
             }
 
             usuario.setUsername(username.toLowerCase());

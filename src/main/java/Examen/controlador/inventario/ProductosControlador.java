@@ -105,6 +105,17 @@ public class ProductosControlador {
             JOptionPane.showMessageDialog(vista, "Nombre, precio y cantidad son obligatorios.");
             return false;
         }
+        try {
+            double valorPrecio = Double.parseDouble(precio);
+            int valorCantidad = Integer.parseInt(cantidad);
+            if (!Double.isFinite(valorPrecio) || valorPrecio < 0 || valorCantidad < 0) {
+                JOptionPane.showMessageDialog(vista, "El precio y la cantidad no pueden ser negativos.");
+                return false;
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(vista, "Ingresa un precio y una cantidad válidos.");
+            return false;
+        }
         return true;
     }
 

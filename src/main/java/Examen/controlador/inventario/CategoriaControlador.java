@@ -43,7 +43,22 @@ public class CategoriaControlador {
             for (Categoria c : lista) {
                 modelo.addRow(new Object[]{c.getId(), c.getNombre(), c.getDescripcion(), c.getEstado()});
             }
+            cargarComboCategorias(lista);
         }
+    }
+
+    private void cargarComboCategorias(List<Categoria> categorias) {
+        Object categoriaSeleccionada = vista.cmb_CNombre.getSelectedItem();
+        Object productoSeleccionado = vista.cmb_PCategoria.getSelectedItem();
+        vista.cmb_CNombre.removeAllItems();
+        vista.cmb_PCategoria.removeAllItems();
+        for (Categoria categoria : categorias) {
+            vista.cmb_CNombre.addItem(categoria.getNombre());
+            vista.cmb_PCategoria.addItem(categoria.getNombre());
+        }
+        vista.cmb_CNombre.setEditable(true);
+        if (categoriaSeleccionada != null) vista.cmb_CNombre.setSelectedItem(categoriaSeleccionada.toString());
+        if (productoSeleccionado != null) vista.cmb_PCategoria.setSelectedItem(productoSeleccionado.toString());
     }
 
     /**
@@ -150,9 +165,9 @@ public class CategoriaControlador {
      * Restablece los campos de categoría a su estado inicial.
      */
     public void Climpiar() {
-        vista.cmb_CNombre.setSelectedIndex(0);
+        vista.cmb_CNombre.setSelectedIndex(vista.cmb_CNombre.getItemCount() == 0 ? -1 : 0);
         vista.txt_CDescripcion.setText("");
-        vista.cmb_CEstado.setSelectedIndex(0);
+        if (vista.cmb_CEstado.getItemCount() > 0) vista.cmb_CEstado.setSelectedIndex(0);
     }
 
     /**

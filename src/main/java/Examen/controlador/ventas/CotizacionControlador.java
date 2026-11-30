@@ -107,6 +107,15 @@ public class CotizacionControlador {
             JOptionPane.showMessageDialog(vista, "Número, Fecha, Total, Cliente y Validez son obligatorios.");
             return false;
         }
+        try {
+            if (new BigDecimal(total).signum() < 0 || Integer.parseInt(validez) <= 0) {
+                JOptionPane.showMessageDialog(vista, "El total no puede ser negativo y la validez debe ser mayor que cero.");
+                return false;
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(vista, "Ingresa un total y una validez numéricos válidos.");
+            return false;
+        }
         return true;
     }
 
@@ -131,8 +140,7 @@ public class CotizacionControlador {
 
             Cliente cli = em.find(Cliente.class, idCli);
             if (cli == null) {
-                JOptionPane.showMessageDialog(vista, "El cliente con ID " + idCli + " no existe.");
-                return;
+                throw new IllegalStateException("El cliente con ID " + idCli + " no existe.");
             }
 
             Cotizacion nueva = new Cotizacion();

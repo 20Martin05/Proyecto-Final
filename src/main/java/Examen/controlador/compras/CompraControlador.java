@@ -108,9 +108,18 @@ public class CompraControlador {
     /**
      * Comprueba que ningún campo obligatorio del formulario esté vacío antes de operar.
      */
-    private boolean camposValidos(String numero, String fecha, String total, String proveedorId, String sucursalId) {
-        if (numero.isBlank() || fecha.isBlank() || total.isBlank() || proveedorId.isBlank() || sucursalId.isBlank()) {
-            JOptionPane.showMessageDialog(vista, "Número, Fecha, Total, Proveedor y Sucursal son obligatorios.");
+    private boolean camposValidos(String numero, String fecha, String total, String proveedorId) {
+        if (numero.isBlank() || fecha.isBlank() || total.isBlank() || proveedorId.isBlank()) {
+            JOptionPane.showMessageDialog(vista, "Número, fecha, total y proveedor son obligatorios.");
+            return false;
+        }
+        try {
+            if (new BigDecimal(total).signum() < 0) {
+                JOptionPane.showMessageDialog(vista, "El total no puede ser negativo.");
+                return false;
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(vista, "Ingresa un total válido.");
             return false;
         }
         return true;
@@ -125,7 +134,7 @@ public class CompraControlador {
         String totalStr = vista.txt_COTotal.getText().trim();
         String proveedorIdStr = valorCombo(vista.cmb_COProveedor);
         String sucursalIdStr = valorCombo(vista.cmb_COSucursal);
-        if (!camposValidos(numero, fecha, totalStr, proveedorIdStr, sucursalIdStr)) return;
+        if (!camposValidos(numero, fecha, totalStr, proveedorIdStr)) return;
 
         EntityManager em = ConexionJPA.crearEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -133,17 +142,16 @@ public class CompraControlador {
             BigDecimal total = new BigDecimal(totalStr);
             LocalDate f = LocalDate.parse(fecha);
             int idProv = Integer.parseInt(proveedorIdStr);
-            int idSuc = Integer.parseInt(sucursalIdStr);
+            Integer idSuc = sucursalIdStr.isBlank() ? null : Integer.valueOf(sucursalIdStr);
 
             Proveedor prov = em.find(Proveedor.class, idProv);
             if (prov == null) {
                 JOptionPane.showMessageDialog(vista, "El proveedor con ID " + idProv + " no existe.");
                 return;
             }
-            Sucursal suc = em.find(Sucursal.class, idSuc);
-            if (suc == null) {
-                JOptionPane.showMessageDialog(vista, "La sucursal con ID " + idSuc + " no existe.");
-                return;
+            Sucursal suc = idSuc == null ? null : em.find(Sucursal.class, idSuc);
+            if (idSuc != null && suc == null) {
+                throw new IllegalStateException("La sucursal con ID " + idSuc + " no existe.");
             }
 
             Compra nueva = new Compra();
@@ -180,7 +188,7 @@ public class CompraControlador {
         String totalStr = vista.txt_COTotal.getText().trim();
         String proveedorIdStr = valorCombo(vista.cmb_COProveedor);
         String sucursalIdStr = valorCombo(vista.cmb_COSucursal);
-        if (!camposValidos(numero, fecha, totalStr, proveedorIdStr, sucursalIdStr)) return;
+        if (!camposValidos(numero, fecha, totalStr, proveedorIdStr)) return;
 
         EntityManager em = ConexionJPA.crearEntityManager();
         EntityTransaction tx = em.getTransaction();
@@ -188,7 +196,7 @@ public class CompraControlador {
             BigDecimal total = new BigDecimal(totalStr);
             LocalDate f = LocalDate.parse(fecha);
             int idProv = Integer.parseInt(proveedorIdStr);
-            int idSuc = Integer.parseInt(sucursalIdStr);
+            Integer idSuc = sucursalIdStr.isBlank() ? null : Integer.valueOf(sucursalIdStr);
 
             tx.begin();
             Compra compra = em.find(Compra.class, id);
@@ -196,13 +204,11 @@ public class CompraControlador {
 
             Proveedor prov = em.find(Proveedor.class, idProv);
             if (prov == null) {
-                JOptionPane.showMessageDialog(vista, "El proveedor con ID " + idProv + " no existe.");
-                return;
+                throw new IllegalStateException("El proveedor con ID " + idProv + " no existe.");
             }
-            Sucursal suc = em.find(Sucursal.class, idSuc);
-            if (suc == null) {
-                JOptionPane.showMessageDialog(vista, "La sucursal con ID " + idSuc + " no existe.");
-                return;
+            Sucursal suc = idSuc == null ? null : em.find(Sucursal.class, idSuc);
+            if (idSuc != null && suc == null) {
+                throw new IllegalStateException("La sucursal con ID " + idSuc + " no existe.");
             }
 
             compra.setNumero(numero.toUpperCase());
