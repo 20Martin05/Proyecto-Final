@@ -79,7 +79,7 @@ src/main/
  │   │   ├── organizacion/
  │   │   │   ├── Empleado.java
  │   │   │   ├── Rol.java
- │   │   │   ├── Surcursal.java
+ │   │   │   ├── Sucursal.java
  │   │   │   └── Usuario.java
  │   │   └── ventas/
  │   │       ├── BonoDescuento.java
@@ -99,7 +99,6 @@ src/main/
  └── resources/
      ├── images/
      │   ├── Diagrama de Clases.png              # Diagrama de entidades
-     │   └── pestañas/                           # Capturas de la interfaz
      ├── META-INF/
      │   └── persistence.xml                     # Configuración de unidad JPA
      ├── sql/                                    # Scripts SQL organizados por módulo
