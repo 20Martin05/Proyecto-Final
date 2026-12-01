@@ -108,7 +108,8 @@ public class FacturaControlador {
     public List<Factura> FbuscarPorCliente(String cliente) {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             return em.createQuery(
-                            "SELECT f FROM Factura f JOIN f.cliente c WHERE LOWER(c.nombre) LIKE LOWER(:cliente) ORDER BY f.id",
+                            "SELECT f FROM Factura f JOIN FETCH f.cliente c " +
+                                    "WHERE LOWER(c.nombre) LIKE LOWER(:cliente) ORDER BY f.id",
                             Factura.class)
                     .setParameter("cliente", "%" + cliente + "%")
                     .getResultList();
