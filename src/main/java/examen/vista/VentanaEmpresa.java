@@ -649,6 +649,10 @@ public class VentanaEmpresa extends VentanaEmpresaUI {
             if (t.isEmpty()) Pcontrolador.Plistar();
             else Pcontrolador.PbuscarYMostrar(t);
         });
+        agregarBuscador(txt_CBuscador, t -> {
+            if (t.isEmpty()) Ccontrolador.Clistar();
+            else Ccontrolador.CbuscarYMostrar(t);
+        });
         agregarBuscador(txt_FBuscador, t -> {
             if (t.isEmpty()) Fcontrolador.Flistar();
             else Fcontrolador.FbuscarYMostrar(t);

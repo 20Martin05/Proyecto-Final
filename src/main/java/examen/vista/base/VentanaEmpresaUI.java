@@ -31,6 +31,7 @@ public class VentanaEmpresaUI extends JFrame {
     public JButton btn_PLimpiar;
 
     // Componentes de CATEGORIA
+    public JTextField txt_CBuscador;
     public JTextField txt_CDescripcion;
     public JTable tbl_CCategorias;
     public JComboBox<String> cmb_CEstado;
@@ -413,8 +414,8 @@ public class VentanaEmpresaUI extends JFrame {
         final JLabel label11 = new JLabel();
         label11.setText("Buscar Categoría");
         panel2.add(label11, new GridConstraints(4, 0, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
-        final JTextField textField2 = new JTextField();
-        panel2.add(textField2, new GridConstraints(4, 1, 1, 4, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
+        txt_CBuscador = new JTextField();
+        panel2.add(txt_CBuscador, new GridConstraints(4, 1, 1, 4, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
         final JScrollPane scrollPane4 = new JScrollPane();
         panel2.add(scrollPane4, new GridConstraints(0, 5, 5, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_WANT_GROW, null, null, null, 0, false));
         tbl_JPQLCategoria = new JTextPane();

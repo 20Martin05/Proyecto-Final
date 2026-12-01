@@ -47,6 +47,32 @@ public class CategoriaControlador {
         }
     }
 
+    /**
+     * Filtra las categorías por nombre o descripción, sin distinguir mayúsculas.
+     */
+    public void CbuscarYMostrar(String texto) {
+        DefaultTableModel modelo = new DefaultTableModel(
+                new String[]{"ID", "Nombre", "Descripción", "Estado"}, 0);
+        vista.tbl_CCategorias.setModel(modelo);
+
+        try (EntityManager em = ConexionJPA.crearEntityManager()) {
+            List<Categoria> categorias = em.createQuery(
+                            "SELECT c FROM Categoria c " +
+                                    "WHERE LOWER(COALESCE(c.nombre, '')) LIKE LOWER(:texto) " +
+                                    "OR LOWER(COALESCE(c.descripcion, '')) LIKE LOWER(:texto) " +
+                                    "ORDER BY c.id",
+                            Categoria.class)
+                    .setParameter("texto", "%" + texto + "%")
+                    .getResultList();
+            for (Categoria categoria : categorias) {
+                modelo.addRow(new Object[]{
+                        categoria.getId(), categoria.getNombre(),
+                        categoria.getDescripcion(), categoria.getEstado()
+                });
+            }
+        }
+    }
+
     private void cargarComboCategorias(List<Categoria> categorias) {
         Object categoriaSeleccionada = vista.cmb_CNombre.getSelectedItem();
         Object productoSeleccionado = vista.cmb_PCategoria.getSelectedItem();
