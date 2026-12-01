@@ -1,31 +1,43 @@
-# Compiled class file
+# Java and Maven build output
 *.class
-
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
+target/
 *.jar
 *.war
 *.nar
 *.ear
+
+# Logs and JVM crash reports
+*.log
+hs_err_pid*
+replay_pid*
+
+# IDE and editor files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/private/
+
+# Local environment and operating system files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# BlueJ
+*.ctxt
+
+# Mobile Tools for Java
+.mtj.tmp/
+
+# Archives
 *.zip
 *.tar.gz
 *.rar
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
-
-# Configuraciones de IntelliJ IDEA, Maven y Visual Paradigm
-.idea/
-*.iml
-target/
+# Temporary and backup files
 *.lck
 *.bak*

@@ -1,209 +1,115 @@
-# Proyecto Final - Sistema Empresarial Corporación Favorita
+# Proyecto Final - Sistema Empresarial
 
-Proyecto de Persistencia de Datos que implementa consultas **JPQL**, arquitectura en capas desacoplada por módulos de negocio, interfaz gráfica Swing y persistencia relacional en **PostgreSQL** mediante **Jakarta Persistence (JPA)** y **Hibernate ORM**.
+Aplicacion de escritorio para gestionar ventas, inventario, compras y organizacion. Esta desarrollada en Java con Swing, Jakarta Persistence (JPA), Hibernate y PostgreSQL. Las operaciones de consulta se implementan con JPQL y se muestran desde los modulos de la interfaz.
 
-El proyecto aplica el Mapeo Objeto-Relacional (ORM) con 16 entidades JPA divididas en módulos funcionales, ejecutando operaciones y consultas mediante `EntityManager`. La interfaz gráfica permite administrar cada entidad mediante formularios, tablas con ordenamiento interactivo y paneles de texto `JTextPane` con sintaxis y resultados de consultas JPQL resaltados.
+## Requisitos
 
----
+- JDK 21 o superior.
+- Apache Maven 3.8 o superior.
+- PostgreSQL disponible en el entorno local o accesible desde la aplicacion.
 
-## ⚙️ Características Técnicas
+## Modulos
 
-* **Arquitectura modular por dominios de negocio:** división clara en `ventas`, `inventario`, `compras` y `organizacion` en las capas de modelo, controlador y scripts SQL.
-* **Consultas JPQL:** obtención, filtrado, ordenamiento ascendente (`ORDER BY ... ASC`), agregaciones (`SUM`, `MAX`, `MIN`) y joins entre entidades.
-* **Mapeo Objeto-Relacional (ORM):** anotaciones Jakarta Persistence (`@Entity`, `@Table`, `@Id`, `@GeneratedValue`, `@ManyToOne`, `@OneToMany`, `@JoinColumn`, `@Column`).
-* **Relaciones bidireccionales y unidireccionales:** integridad referencial garantizada entre compras, ventas, inventario y organización.
-* **Resultados formateados:** visualización de consultas JPQL en `JTextPane` con títulos, etiquetas y datos resaltados con estilo.
-* **Operaciones CRUD completas:** botones para Guardar, Actualizar, Eliminar y Limpiar formularios.
-* **Buscadores dinámicos:** filtrado en tiempo real en las tablas mediante `DocumentListener` y `TableRowSorter`.
-* **Pool de conexiones de alto rendimiento:** HikariCP integrado con Hibernate.
+| Modulo | Entidades |
+|---|---|
+| Ventas | Cliente, Factura, FacturaDetalle, MetodoDePago, MetodoDeEnvio, BonoDescuento, Cotizacion |
+| Inventario | Categoria, Productos, Garantia |
+| Compras | Proveedor, Compra |
+| Organizacion | Rol, Sucursal, Empleado, Usuario |
 
----
+La interfaz permite administrar los registros, filtrar tablas y ejecutar consultas JPQL de listado, busqueda, ordenamiento, agregacion y relacion entre entidades.
 
-## 🛠️ Requisitos Previos
+## Configuracion de la base de datos
 
-* **Java Development Kit (JDK):** 21 o superior (compatible con JDK 27).
-* **Apache Maven:** 3.8 o superior.
-* **PostgreSQL:** versión 14 o superior activo en `localhost:5432`.
-* **IntelliJ IDEA:** recomendado para la visualización del diseñador de formularios Swing.
+1. Crea una base de datos PostgreSQL.
+2. Ejecuta los scripts de `src/main/resources/sql/`, respetando las dependencias entre tablas: primero roles y sucursales; luego empleados, usuarios, proveedores, categorias y clientes; finalmente las entidades que dependen de estas.
+3. Configura la URL, el usuario y la contrasena de PostgreSQL en `src/main/resources/META-INF/persistence.xml`. No compartas ni confirmes credenciales reales al repositorio.
 
----
+Hibernate valida el esquema existente al iniciar la aplicacion; crea las tablas ejecutando los scripts SQL antes del primer inicio.
 
-## 📦 Dependencias Principales
+## Compilar y ejecutar
 
-| Librería | Versión | Uso |
-|---|---|---|
-| Jakarta Persistence API | 3.2.0 | API estándar de entidades y `EntityManager` |
-| Hibernate ORM Core | 7.4.13.Final | Motor ORM y proveedor JPA |
-| PostgreSQL JDBC Driver | 42.7.14 | Driver de conexión a PostgreSQL |
-| HikariCP | 7.1.0 | Pool de conexiones a la base de datos |
-| Hibernate HikariCP | 7.4.13.Final | Integración de pool HikariCP con Hibernate |
-| Lombok | 1.18.48 | Generación de getters, setters y constructores |
-| forms_rt | 7.0.3 | Runtime de soporte para formularios GUI de IntelliJ |
+Desde la raiz del proyecto:
 
----
+```shell
+mvn clean verify
+```
 
-## 📂 Estructura del Proyecto
+Inicia la interfaz ejecutando `examen.Main` desde el IDE. Se requiere un entorno con escritorio disponible para mostrar Swing.
+
+## Estructura
 
 ```text
 src/main/
- ├── java/examen/
- │   ├── Main.java                               # Punto de entrada de la aplicación
- │   ├── controlador/                            # Capa de controladores por módulo
- │   │   ├── compras/
- │   │   │   ├── CompraControlador.java
- │   │   │   └── ProveedorControlador.java
- │   │   ├── inventario/
- │   │   │   ├── CategoriaControlador.java
- │   │   │   ├── GarantiaControlador.java
- │   │   │   └── ProductosControlador.java
- │   │   ├── organizacion/
- │   │   │   ├── EmpleadoControlador.java
- │   │   │   ├── RolControlador.java
- │   │   │   ├── SucursalControlador.java
- │   │   │   └── UsuarioControlador.java
- │   │   └── ventas/
- │   │       ├── BonoDescuentoControlador.java
- │   │       ├── ClientesControlador.java
- │   │       ├── CotizacionControlador.java
- │   │       ├── FacturaControlador.java
- │   │       ├── MetodoDeEnvioControlador.java
- │   │       └── MetodoDePagoControlador.java
- │   ├── modelo/                                 # Capa de entidades JPA por módulo
- │   │   ├── compras/
- │   │   │   ├── Compra.java
- │   │   │   └── Proveedor.java
- │   │   ├── inventario/
- │   │   │   ├── Categoria.java
- │   │   │   ├── Garantia.java
- │   │   │   └── Productos.java
- │   │   ├── organizacion/
- │   │   │   ├── Empleado.java
- │   │   │   ├── Rol.java
- │   │   │   ├── Sucursal.java
- │   │   │   └── Usuario.java
- │   │   └── ventas/
- │   │       ├── BonoDescuento.java
- │   │       ├── Cliente.java
- │   │       ├── Cotizacion.java
- │   │       ├── Factura.java
- │   │       ├── FacturaDetalle.java
- │   │       ├── MetodoDeEnvio.java
- │   │       └── MetodoDePago.java
- │   ├── util/
- │   │   └── ConexionJPA.java                    # Gestión del EntityManagerFactory
- │   └── vista/
- │       ├── base/
- │       │   ├── VentanaEmpresaUI.java           # Definición de componentes Swing
- │       │   └── VentanaEmpresa.form             # Diseño visual GUI Designer
- │       └── VentanaEmpresa.java                 # Inicialización, eventos y lógica visual
- └── resources/
-     ├── images/
-     │   ├── Diagrama de Clases.png              # Diagrama de entidades
-     ├── META-INF/
-     │   └── persistence.xml                     # Configuración de unidad JPA
-     ├── sql/                                    # Scripts SQL organizados por módulo
-     │   ├── compras/
-     │   ├── inventario/
-     │   ├── organizacion/
-     │   └── ventas/
+├── java/examen/
+│   ├── Main.java                         # Punto de entrada
+│   ├── controlador/                      # Controladores organizados por modulo
+│   │   ├── compras/
+│   │   │   ├── CompraControlador.java
+│   │   │   └── ProveedorControlador.java
+│   │   ├── inventario/
+│   │   │   ├── CategoriaControlador.java
+│   │   │   ├── GarantiaControlador.java
+│   │   │   └── ProductosControlador.java
+│   │   ├── organizacion/
+│   │   │   ├── EmpleadoControlador.java
+│   │   │   ├── RolControlador.java
+│   │   │   ├── SucursalControlador.java
+│   │   │   └── UsuarioControlador.java
+│   │   └── ventas/
+│   │       ├── BonoDescuentoControlador.java
+│   │       ├── ClientesControlador.java
+│   │       ├── CotizacionControlador.java
+│   │       ├── FacturaControlador.java
+│   │       ├── MetodoDeEnvioControlador.java
+│   │       └── MetodoDePagoControlador.java
+│   ├── modelo/                           # Entidades JPA por modulo
+│   │   ├── compras/
+│   │   │   ├── Compra.java
+│   │   │   └── Proveedor.java
+│   │   ├── inventario/
+│   │   │   ├── Categoria.java
+│   │   │   ├── Garantia.java
+│   │   │   └── Productos.java
+│   │   ├── organizacion/
+│   │   │   ├── Empleado.java
+│   │   │   ├── Rol.java
+│   │   │   ├── Sucursal.java
+│   │   │   └── Usuario.java
+│   │   └── ventas/
+│   │       ├── BonoDescuento.java
+│   │       ├── Cliente.java
+│   │       ├── Cotizacion.java
+│   │       ├── Factura.java
+│   │       ├── FacturaDetalle.java
+│   │       ├── MetodoDeEnvio.java
+│   │       └── MetodoDePago.java
+│   ├── util/
+│   │   ├── ConexionJPA.java              # Fábrica de EntityManager
+│   │   └── Texto.java
+│   └── vista/
+│       ├── base/
+│       │   ├── VentanaEmpresaUI.java     # Componentes de la interfaz
+│       │   └── VentanaEmpresaUI.form    # Diseño visual
+│       └── VentanaEmpresa.java           # Eventos y presentación
+└── resources/
+    ├── images/
+    │   └── Diagrama de Clases.png
+    ├── META-INF/
+    │   └── persistence.xml               # Unidad de persistencia
+    └── sql/                              # Scripts SQL organizados por modulo
+        ├── compras/
+        ├── inventario/
+        ├── organizacion/
+        └── ventas/
 ```
 
----
+![Diagrama de clases](src/main/resources/images/Diagrama%20de%20Clases.png)
 
-## 📊 Modelo de Datos (16 Entidades)
+## Dependencias
 
-### 🛒 Módulo Ventas
-| Tabla | Entidad | Descripción |
-|---|---|---|
-| `clientes` | `Cliente` | Datos personales de clientes (cédula, nombre, teléfono, correo) |
-| `facturas` | `Factura` | Cabeceras de facturas con subtotal, impuesto (15%) y total |
-| `factura_detalle` | `FacturaDetalle` | Ítems de productos facturados con precio unitario y cantidad |
-| `metodo_de_pago` | `MetodoDePago` | Opciones de pago (Efectivo, Tarjeta, Transferencia) |
-| `metodos_envio` | `MetodoDeEnvio` | Métodos de entrega (retiro en tienda, Express, Courier) |
-| `bonos_descuento` | `BonoDescuento` | Cupones con porcentaje de descuento, monto mínimo y vigencia |
-| `cotizaciones` | `Cotizacion` | Presupuestos comerciales emitidos para clientes |
+Las versiones y configuracion de compilacion se mantienen en `pom.xml`. Entre las dependencias principales estan Jakarta Persistence, Hibernate ORM, PostgreSQL JDBC, HikariCP, Lombok y el runtime de formularios Swing de IntelliJ.
 
-### 📦 Módulo Inventario
-| Tabla | Entidad | Descripción |
-|---|---|---|
-| `categorias` | `Categoria` | Clasificación de productos (Bebidas, Lácteos, Carnes, etc.) |
-| `productos` | `Productos` | Artículos para la venta con precio, cantidad y categoría |
-| `garantias` | `Garantia` | Pólizas y tiempos de cobertura asociados a productos |
+## Autor
 
-### 🏢 Módulo Compras
-| Tabla | Entidad | Descripción |
-|---|---|---|
-| `proveedores` | `Proveedor` | Empresas proveedoras (Pronaca, Nestlé, La Fabril, etc.) |
-| `compras` | `Compra` | Órdenes de abastecimiento emitidas a proveedores |
-
-### 👥 Módulo Organización y Seguridad
-| Tabla | Entidad | Descripción |
-|---|---|---|
-| `roles` | `Rol` | Perfiles de usuario (Administrador, Cajero, Bodeguero, etc.) |
-| `sucursales` | `Sucursal` | Tiendas de Corporación Favorita (Mall del Sol, CCI, etc.) |
-| `empleados` | `Empleado` | Nómina de personal asignada a sucursales con cargos y salarios |
-| `usuarios` | `Usuario` | Cuentas de acceso al sistema con rol y credenciales |
-
----
-
-## 🖼️ Evidencia de Ejecución
-
-### Diagrama de Clases
-![Diagrama de Clases](src/main/resources/images/Diagrama%20de%20Clases.png)
-
----
-
-## 🚀 Instrucciones de Instalación y Ejecución
-
-### 1. Clonar el repositorio
-
-```bash
-git clone https://github.com/20Martin05/Proyecto-Final.git
-cd Proyecto-Final
-```
-
-### 2. Configurar PostgreSQL
-
-1. Asegúrate de tener PostgreSQL ejecutándose en el puerto `5432`.
-2. Crea la base de datos:
-   ```sql
-   CREATE DATABASE "Persistencia de Datos";
-   ```
-3. Ejecuta los scripts SQL ubicados en `src/main/resources/sql/` siguiendo el orden de dependencias:
-   - `organizacion/Rol.sql` y `organizacion/Sucursal.sql`
-   - `organizacion/Empleado.sql` y `organizacion/Usuario.sql`
-   - `compras/Proveedor.sql` y `compras/Compra.sql`
-   - `inventario/Categoria.sql` y `inventario/Productos.sql`
-   - `inventario/Garantia.sql`
-   - `ventas/Cliente.sql`, `ventas/MetodoDePago.sql`, `ventas/MetodoDeEnvio.sql`, `ventas/BonoDescuento.sql`
-   - `ventas/Cotizacion.sql`, `ventas/Factura.sql` y `ventas/FacturaDetalle.sql`
-
-### 3. Configurar la Conexión JPA
-
-Edita el archivo `src/main/resources/META-INF/persistence.xml` con tus credenciales de PostgreSQL:
-
-```xml
-<property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/TU_BASE_DE_DATOS"/>
-<property name="jakarta.persistence.jdbc.user" value="TU_USUARIO"/>
-<property name="jakarta.persistence.jdbc.password" value="TU_CONTRASEÑA"/>
-```
-
-### 4. Compilar y Ejecutar
-
-Para compilar el proyecto con Maven:
-
-```bash
-mvn clean package
-```
-
-Para iniciar la aplicación:
-- Ejecuta la clase `examen.Main` desde tu IDE favorito (IntelliJ IDEA, Eclipse, VS Code o NetBeans).
-
----
-
-## 👤 Autor
-
-* **Desarrollado por:** Martin Rody Rosero Játiva
-* **Materia:** Persistencia de Datos
-* **Universidad:** Universidad Politécnica Salesiana
-* **Evaluación:** Examen Práctico / Proyecto Final
+Martin Rody Rosero Jativa - Persistencia de Datos, Universidad Politecnica Salesiana.
