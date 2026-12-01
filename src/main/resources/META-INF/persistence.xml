@@ -7,22 +7,22 @@
     <persistence-unit name="Proyecto Gestion de Contactos" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <!-- Entidad que Hibernate registra y mapea a la tabla productos. -->
-        <class>Examen.modelo.ventas.BonoDescuento</class>
-        <class>Examen.modelo.inventario.Categoria</class>
-        <class>Examen.modelo.ventas.Cliente</class>
-        <class>Examen.modelo.compras.Compra</class>
-        <class>Examen.modelo.ventas.Cotizacion</class>
-        <class>Examen.modelo.organizacion.Empleado</class>
-        <class>Examen.modelo.ventas.Factura</class>
-        <class>Examen.modelo.ventas.FacturaDetalle</class>
-        <class>Examen.modelo.inventario.Garantia</class>
-        <class>Examen.modelo.ventas.MetodoDeEnvio</class>
-        <class>Examen.modelo.ventas.MetodoDePago</class>
-        <class>Examen.modelo.inventario.Productos</class>
-        <class>Examen.modelo.compras.Proveedor</class>
-        <class>Examen.modelo.organizacion.Rol</class>
-        <class>Examen.modelo.organizacion.Sucursal</class>
-        <class>Examen.modelo.organizacion.Usuario</class>
+        <class>examen.modelo.ventas.BonoDescuento</class>
+        <class>examen.modelo.inventario.Categoria</class>
+        <class>examen.modelo.ventas.Cliente</class>
+        <class>examen.modelo.compras.Compra</class>
+        <class>examen.modelo.ventas.Cotizacion</class>
+        <class>examen.modelo.organizacion.Empleado</class>
+        <class>examen.modelo.ventas.Factura</class>
+        <class>examen.modelo.ventas.FacturaDetalle</class>
+        <class>examen.modelo.inventario.Garantia</class>
+        <class>examen.modelo.ventas.MetodoDeEnvio</class>
+        <class>examen.modelo.ventas.MetodoDePago</class>
+        <class>examen.modelo.inventario.Productos</class>
+        <class>examen.modelo.compras.Proveedor</class>
+        <class>examen.modelo.organizacion.Rol</class>
+        <class>examen.modelo.organizacion.Sucursal</class>
+        <class>examen.modelo.organizacion.Usuario</class>
 
         <properties>
             <!-- Datos de conexión a PostgreSQL -->

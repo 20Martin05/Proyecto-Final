@@ -11,7 +11,7 @@ El proyecto aplica el Mapeo Objeto-Relacional (ORM) con 16 entidades JPA dividid
 * **Arquitectura modular por dominios de negocio:** división clara en `ventas`, `inventario`, `compras` y `organizacion` en las capas de modelo, controlador y scripts SQL.
 * **Consultas JPQL:** obtención, filtrado, ordenamiento ascendente (`ORDER BY ... ASC`), agregaciones (`SUM`, `MAX`, `MIN`) y joins entre entidades.
 * **Mapeo Objeto-Relacional (ORM):** anotaciones Jakarta Persistence (`@Entity`, `@Table`, `@Id`, `@GeneratedValue`, `@ManyToOne`, `@OneToMany`, `@JoinColumn`, `@Column`).
-* **Relaciones Bidireccionales y Unidireccionales:** integridad referencial garantizada entre compras, ventas, inventario y organización.
+* **Relaciones bidireccionales y unidireccionales:** integridad referencial garantizada entre compras, ventas, inventario y organización.
 * **Resultados formateados:** visualización de consultas JPQL en `JTextPane` con títulos, etiquetas y datos resaltados con estilo.
 * **Operaciones CRUD completas:** botones para Guardar, Actualizar, Eliminar y Limpiar formularios.
 * **Buscadores dinámicos:** filtrado en tiempo real en las tablas mediante `DocumentListener` y `TableRowSorter`.
@@ -46,7 +46,7 @@ El proyecto aplica el Mapeo Objeto-Relacional (ORM) con 16 entidades JPA dividid
 
 ```text
 src/main/
- ├── java/Examen/
+ ├── java/examen/
  │   ├── Main.java                               # Punto de entrada de la aplicación
  │   ├── controlador/                            # Capa de controladores por módulo
  │   │   ├── compras/
@@ -119,7 +119,7 @@ src/main/
 | `facturas` | `Factura` | Cabeceras de facturas con subtotal, impuesto (15%) y total |
 | `factura_detalle` | `FacturaDetalle` | Ítems de productos facturados con precio unitario y cantidad |
 | `metodo_de_pago` | `MetodoDePago` | Opciones de pago (Efectivo, Tarjeta, Transferencia) |
-| `metodos_envio` | `MetodoDeEnvio` | Métodos de entrega (Retiro en tienda, Express, Courier) |
+| `metodos_envio` | `MetodoDeEnvio` | Métodos de entrega (retiro en tienda, Express, Courier) |
 | `bonos_descuento` | `BonoDescuento` | Cupones con porcentaje de descuento, monto mínimo y vigencia |
 | `cotizaciones` | `Cotizacion` | Presupuestos comerciales emitidos para clientes |
 
@@ -128,7 +128,7 @@ src/main/
 |---|---|---|
 | `categorias` | `Categoria` | Clasificación de productos (Bebidas, Lácteos, Carnes, etc.) |
 | `productos` | `Productos` | Artículos para la venta con precio, cantidad y categoría |
-| `garantias` | `Garantia` | Pólizas y tiempos de cobertura asociadas a productos |
+| `garantias` | `Garantia` | Pólizas y tiempos de cobertura asociados a productos |
 
 ### 🏢 Módulo Compras
 | Tabla | Entidad | Descripción |
@@ -197,7 +197,7 @@ mvn clean package
 ```
 
 Para iniciar la aplicación:
-- Ejecuta la clase `Examen.Main` desde tu IDE favorito (IntelliJ IDEA, Eclipse, VS Code o NetBeans).
+- Ejecuta la clase `examen.Main` desde tu IDE favorito (IntelliJ IDEA, Eclipse, VS Code o NetBeans).
 
 ---
 
