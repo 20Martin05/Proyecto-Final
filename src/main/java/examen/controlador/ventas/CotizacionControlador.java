@@ -85,11 +85,9 @@ public class CotizacionControlador {
         vista.tbl_CTTabla.setAutoCreateColumnsFromModel(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Cotizacion> cotizaciones = em.createQuery(
-                            "SELECT c FROM Cotizacion c LEFT JOIN c.cliente cl " +
+                            "SELECT c FROM Cotizacion c " +
                                     "WHERE LOWER(COALESCE(c.numero, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(c.estado, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(cl.nombre, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(cl.apellido, '')) LIKE :filtro ORDER BY c.id ASC",
+                                    "OR str(c.fecha) LIKE :filtro ORDER BY c.id ASC",
                             Cotizacion.class)
                     .setParameter("filtro", "%" + texto.toLowerCase() + "%")
                     .getResultList();

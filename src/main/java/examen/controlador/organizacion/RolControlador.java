@@ -114,7 +114,6 @@ public class RolControlador {
             List<Rol> roles = em.createQuery(
                             "SELECT r FROM Rol r WHERE LOWER(COALESCE(r.nombre, '')) LIKE :filtro " +
                                     "OR LOWER(COALESCE(r.descripcion, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(r.nivelAcceso, '')) LIKE :filtro " +
                                     "OR LOWER(COALESCE(r.permisos, '')) LIKE :filtro ORDER BY r.id ASC",
                             Rol.class)
                     .setParameter("filtro", "%" + texto.toLowerCase() + "%")

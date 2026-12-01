@@ -84,11 +84,11 @@ public class GarantiaControlador {
         vista.tbl_GATabla.setAutoCreateColumnsFromModel(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Garantia> garantias = em.createQuery(
-                            "SELECT g FROM Garantia g LEFT JOIN g.productos p " +
+                            "SELECT g FROM Garantia g " +
                                     "WHERE LOWER(COALESCE(g.codigo, '')) LIKE :filtro " +
                                     "OR LOWER(COALESCE(g.descripcion, '')) LIKE :filtro " +
                                     "OR LOWER(COALESCE(g.tipo, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(p.nombre, '')) LIKE :filtro ORDER BY g.id ASC",
+                                    "OR str(g.mesesCobertura) LIKE :filtro ORDER BY g.id ASC",
                             Garantia.class)
                     .setParameter("filtro", "%" + texto.toLowerCase() + "%")
                     .getResultList();

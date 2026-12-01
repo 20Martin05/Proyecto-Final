@@ -109,9 +109,10 @@ public class FacturaControlador {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             return em.createQuery(
                             "SELECT f FROM Factura f JOIN FETCH f.cliente c " +
-                                    "WHERE LOWER(c.nombre) LIKE LOWER(:cliente) ORDER BY f.id",
+                                    "WHERE LOWER(c.nombre) LIKE LOWER(:filtro) " +
+                                    "OR LOWER(f.numero) LIKE LOWER(:filtro) ORDER BY f.id",
                             Factura.class)
-                    .setParameter("cliente", "%" + cliente + "%")
+                    .setParameter("filtro", "%" + cliente + "%")
                     .getResultList();
         }
     }

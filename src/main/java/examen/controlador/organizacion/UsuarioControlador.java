@@ -84,12 +84,11 @@ public class UsuarioControlador {
         vista.tbl_USTabla.setAutoCreateColumnsFromModel(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Usuario> usuarios = em.createQuery(
-                            "SELECT u FROM Usuario u LEFT JOIN u.rol r LEFT JOIN u.empleado e " +
+                            "SELECT u FROM Usuario u " +
                                     "WHERE LOWER(COALESCE(u.username, '')) LIKE :filtro " +
+                                    "OR LOWER(COALESCE(u.password, '')) LIKE :filtro " +
                                     "OR LOWER(COALESCE(u.email, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(r.nombre, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(e.nombre, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(e.apellido, '')) LIKE :filtro ORDER BY u.id ASC",
+                                    "ORDER BY u.id ASC",
                             Usuario.class)
                     .setParameter("filtro", "%" + texto.toLowerCase() + "%")
                     .getResultList();

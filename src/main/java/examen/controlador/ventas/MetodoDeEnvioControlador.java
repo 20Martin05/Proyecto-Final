@@ -81,8 +81,7 @@ public class MetodoDeEnvioControlador {
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<MetodoDeEnvio> metodos = em.createQuery(
                             "SELECT m FROM MetodoDeEnvio m WHERE LOWER(COALESCE(m.nombre, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(m.descripcion, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(m.tiempoEntrega, '')) LIKE :filtro ORDER BY m.id ASC",
+                                    "OR LOWER(COALESCE(m.descripcion, '')) LIKE :filtro ORDER BY m.id ASC",
                             MetodoDeEnvio.class)
                     .setParameter("filtro", "%" + texto.toLowerCase() + "%")
                     .getResultList();

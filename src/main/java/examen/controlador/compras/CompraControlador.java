@@ -86,12 +86,9 @@ public class CompraControlador {
         vista.tbl_COTabla.setAutoCreateColumnsFromModel(true);
         try (EntityManager em = ConexionJPA.crearEntityManager()) {
             List<Compra> compras = em.createQuery(
-                            "SELECT c FROM Compra c LEFT JOIN c.proveedor p LEFT JOIN c.sucursal s " +
+                            "SELECT c FROM Compra c " +
                                     "WHERE LOWER(COALESCE(c.numero, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(c.estado, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(p.nombre, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(s.nombre, '')) LIKE :filtro " +
-                                    "OR LOWER(COALESCE(s.ciudad, '')) LIKE :filtro ORDER BY c.id ASC",
+                                    "OR str(c.fecha) LIKE :filtro ORDER BY c.id ASC",
                             Compra.class)
                     .setParameter("filtro", "%" + texto.toLowerCase() + "%")
                     .getResultList();
